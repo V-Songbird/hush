@@ -11,7 +11,7 @@ related_files:
 
 # How Hush works
 
-This page says what Hush does to a Claude Code session, part by part. It is for a user who wants to predict what Hush will do. The short form is in the README, under [What does it do?](../../README.md#what-does-it-do)
+This page says what Hush does to a Claude Code session, part by part. It is for a user who wants to predict what Hush will do. The short form is in the README, under [What does it do?](../../README.md#what-does-it-do).
 
 Everything runs on your machine. Nothing is sent anywhere.
 
@@ -89,18 +89,18 @@ Four sections of the voice cover what the desktop app draws and opens:
 - Visuals, such as widgets and panes.
 - The app's own signals, such as the task list and the next-step box, batched into the closing turn.
 
-A terminal session has none of those, and neither do `claude -p`, SDK sessions, VS Code or remote sessions. So those sections are not in the style file. A hook sends them at session start, and again after compaction, only where the desktop app runs. The style file is 5.4 KB and the app part 2.7 KB.
+A terminal session has none of those, and neither do `claude -p`, SDK sessions, VS Code or remote sessions. So those sections are not in the style file. A hook sends them at session start, and again after compaction, only where the desktop app runs. The style file is 5.1 KB and the app part 2.7 KB.
 
 Hush tells the hosts apart by `CLAUDE_CODE_ENTRYPOINT`: `cli`, `sdk-cli`, `sdk-ts`, `sdk-py`, `claude-vscode`, `local-agent`, `claude-code-github-action`, `remote` and `ssh-remote` skip the app part. A `claude -p` started from inside a desktop session inherits that session's `claude-desktop` value, so it gets the app part too. `HUSH_DISABLE=1` stops the hook, and with it the app part.
 
 ## What happens to a command's output
 
-When a command finishes, Hush looks at what came back:
+When a command or `TaskOutput` read finishes, Hush looks at what came back:
 
 | What came back | What Hush does |
 | --- | --- |
-| Short, under 4,000 characters | Lets it through. Exact repeats fold into one line and a count. |
-| A long clean run | Folds runs of five or more same-shape lines. Then it keeps up to 60 lines: the first stretch, the last stretch, and every warning, error and failure line. |
+| Short, under 4,000 characters | Folds exact repeats, and strips passing test lines and package-install progress lines from test and install commands while keeping runner summary counts and skipped or todo notices. Everything else passes whole. |
+| A long clean run | Drops passing test and progress chatter first, then folds runs of five or more same-shape lines. Then it keeps up to 60 lines: the first stretch, the last stretch, and every warning, error and failure line. |
 | A long failing run | Keeps up to 250 lines the same way. It also keeps what sits next to a failure: stack frames and the values a test runner prints for a failed check. |
 | Very large, 15,000 characters or more | Saves the output to a file on your machine and hands the assistant a digest. |
 

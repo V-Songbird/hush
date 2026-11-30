@@ -35,6 +35,7 @@ const ACTIONS = {
   sidecar: { lossy: true },
   cap: { lossy: true },
   'template-collapse': { lossy: true },
+  'command-filter': { lossy: true },
   'grep-collapse': { lossy: true },
   'scrub-only': { lossy: true },
   'enumerate-passthrough': { lossy: true },
@@ -52,7 +53,7 @@ const ACTIONS = {
 // actions a shell field can produce appear here; combineActions falls back to
 // the first reported action for anything else.
 const ACTION_PRIORITY = [
-  'sidecar', 'cap', 'template-collapse',
+  'sidecar', 'cap', 'template-collapse', 'command-filter',
   'rejected-not-smaller', 'enumerate-passthrough', 'scrub-only', 'passthrough',
 ];
 

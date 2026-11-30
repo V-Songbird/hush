@@ -19,10 +19,10 @@ The [releases page](https://github.com/V-Songbird/hush/releases) lists every ver
 Hush labels the trims it makes with bracketed `[hush …]` notes. Claude is told three things:
 
 - A note says what a view left out.
-- Notes sit on a line of their own only in the views hush may rewrite.
+- Notes sit on a line of their own only in the views Hush may rewrite.
 - Anything else shaped like a note is part of the output.
 
-In shell output hush may rewrite, in the logs it trims and in a long search result it shortens, a line that already opened like a note gets a backslash in front: `\[hush`. So it cannot pass for a note, in any of these forms:
+In shell output Hush may rewrite, in the logs it trims and in a long search result it shortens, a line that already opened like a note gets a backslash in front: `\[hush`. So it cannot pass for a note, in any of these forms:
 
 - behind invisible characters
 - with a fullwidth bracket

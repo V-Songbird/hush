@@ -46,7 +46,7 @@ LICENSE                # MIT
 README.md              # the front page: what Hush does, install, limits and the lead results
 assets/                # the README and docs art, copied from the brand kit
 docs/
-└── knowledge/         # how-it-works.md, settings.md and benchmarks.md
+└── knowledge/         # how-it-works.md, install.md, settings.md, limits.md and benchmarks.md
 ```
 
 The README is the front page. The pages under `docs/knowledge/` hold the detail it links, and a fact lives in one place: the README states the short form and links the page.
@@ -59,7 +59,7 @@ The README is the front page. The pages under `docs/knowledge/` hold the detail 
 
 **Published figures follow one rule.** Each result names its host, model, date and sample size. Losses and limits stay, a host with no results shows `Not measured`, and a result from one host never stands for another.
 
-**Every published number names the voice release it measured, or says the release is assumed.** Name its host, model and date too. Measure with `HUSH_WRAP=1` and record it; the Claude Opus 5.5 and Claude Opus 5 batches do, and the Claude Sonnet 5.5 batches do not.
+**Every published number names the voice release it measured, or says the release is assumed.** Name its host, model and date too. Measure with `HUSH_WRAP=1` and record it; the Claude Opus 5.5, Claude Opus 5 and November 30, 2026 Claude Sonnet 5.5 batches do, and the earlier Claude Sonnet 5.5 batches do not.
 
 ---
 

@@ -65,6 +65,7 @@ function readInputOrNull() {
 // the only field that matters and dropping the whole fire would be worse.
 function readInputAsync(done) {
   let raw = '';
+  process.stdin.setEncoding('utf8');
   process.stdin.on('data', (d) => {
     raw += d;
   });

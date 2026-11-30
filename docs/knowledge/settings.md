@@ -59,6 +59,7 @@ Each control is an environment variable. Set it before you start Claude Code.
 | `HUSH_QUIET=off` | Stops the pause switch and the subagent brief. The trims, the voice and your message settings keep running. |
 | `HUSH_SIDECAR=off` | Never saves output to a file. A very large output gets the normal trimmed view, not a digest. A shortened Grep list has no full copy to read back. |
 | `HUSH_GREP=off` | Grep match lists arrive whole, however long. |
+| `HUSH_FILTER=off` | Passing test lines and install progress lines are no longer stripped before template folding. |
 | `HUSH_TEMPLATE=off` | Runs of same-shape lines are no longer folded. Exact repeats still fold. |
 | `HUSH_ADAPTIVE=off` | The caps on clean and failing runs keep their full size, however long the session grows. |
 | `HUSH_NOTE=off` | Hush no longer tells the assistant, once per session, what its notes in square brackets mean. The notes themselves stay. |
@@ -123,7 +124,7 @@ In PowerShell the variable stays set for that window. To clear it:
 Remove-Item Env:HUSH_WRAP
 ```
 
-The Claude Opus 5.5 and Claude Opus 5 batches on [Hush benchmarks](benchmarks.md) were measured with `HUSH_WRAP=1` set. The November 17 and November 23, 2026 Claude Sonnet 5.5 batches do not record it.
+The Claude Opus 5.5, Claude Opus 5 and November 30, 2026 Claude Sonnet 5.5 batches on [Hush benchmarks](benchmarks.md) were measured with `HUSH_WRAP=1` set. The November 17 and November 23, 2026 Claude Sonnet 5.5 batches do not record it.
 
 ## The output style line
 
@@ -168,7 +169,7 @@ A failed check opens its block with the error quoted word for word. Failed and u
 
 The default comes first.
 
-| Setting | Values | What changes |
+| Setting | Values | What it does |
 | --- | --- | --- |
 | `next` | `end`, `top`, `off` | Where the "Next:" line goes, or none. A decision only you can make still appears as a question. The session-archive check moves with `top` and goes unsaid with `off`. |
 | `rules` | `on`, `off` | Whether horizontal rules separate the parts |

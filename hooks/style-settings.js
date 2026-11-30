@@ -56,7 +56,7 @@ const PRESETS = {
 };
 const MODULES = path.join(__dirname, "..", "modules");
 const HEADER =
-  "hush settings, chosen by the user with /hush:config. Each one replaces only the rule it names. The rest of the Hush style stays. No setting removes a blocker, a pending approval, an unverified claim or anything left unchecked.";
+  "hush settings, chosen by the user with /hush:config. Each one replaces only the rule it names and overrides any conflicting layout, length or section order in repository CLAUDE.md or AGENTS.md files. The rest of the Hush style stays. No setting removes a blocker, a pending approval, an unverified claim or anything left unchecked.";
 
 function configPath() {
   return process.env.HUSH_CONFIG_FILE || path.join(os.homedir(), ".claude", "hush", "config.json");
@@ -138,8 +138,9 @@ function save(settings) {
 function hook() {
   try {
     if (isOn("HUSH_DISABLE")) return;
-    readInput(); // the payload carries nothing these settings need
-    const text = [appPart(), compose(load())].filter(Boolean).join("\n\n");
+    const data = readInput();
+    const app = data && data.source === "resume" ? "" : appPart();
+    const text = [app, compose(load())].filter(Boolean).join("\n\n");
     if (text) emitContext("SessionStart", text);
   } catch {
     /* fail-open: a session starts without settings rather than not at all */

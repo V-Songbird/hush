@@ -4122,3 +4122,89 @@ describe('a print or a diff is never read as a failed run', () => {
     assert.ok(v.includes(`${checks[0]}\n[hush hook: 7 similar lines collapsed`), 'the passing log did not fold');
   });
 });
+
+describe('sub-4KB surgical command noise filtering and TaskOutput', () => {
+  test('sub-4KB node --test TAP output omits passing test blocks while keeping exact summary counts and failures', () => {
+    const tap = [
+      'TAP version 13',
+      ...Array.from({ length: 12 }, (_, i) => [
+        `# Subtest: case ${i + 1}`,
+        `ok ${i + 1} - case ${i + 1} passes cleanly`,
+        '  ---',
+        `  duration_ms: 0.${i + 1}5`,
+        '  ...',
+      ]).flat(),
+      '1..12',
+      '# tests 12',
+      '# suites 1',
+      '# pass 12',
+      '# fail 0',
+      '# cancelled 0',
+      '# skipped 0',
+      '# todo 0',
+    ].join('\n');
+    assert.ok(tap.length < 4000);
+    const out = hookOutput(runHook('compress-tool-output.js', {
+      tool_name: 'Bash',
+      tool_input: { command: 'node --test tests/unit.test.js' },
+      tool_response: tap,
+    })).hookSpecificOutput.updatedToolOutput;
+    assert.ok(out.length < tap.length * 0.45);
+    assert.match(out, /passing-test\/progress lines omitted from this view/);
+    assert.match(out, /# tests 12\n# suites 1\n# pass 12\n# fail 0/);
+  });
+
+  test('TAP # SKIP, # TODO, not ok, and prompt-named passing tests are never dropped by command filter', () => {
+    const tap = [
+      'TAP version 13',
+      ...Array.from({ length: 10 }, (_, i) => `ok ${i + 1} - routine case ${i + 1}`),
+      'ok 11 - skipped case # SKIP database offline',
+      'ok 12 - special `verifyToken` check',
+      'not ok 13 - broken auth handler',
+      '  ---',
+      '  error: expected 200 got 401',
+      '  ...',
+      '1..13',
+      '# tests 13',
+      '# pass 11',
+      '# fail 1',
+      '# skipped 1',
+    ].join('\n');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hush-filter-'));
+    try {
+      const tp = path.join(dir, 't.jsonl');
+      fs.writeFileSync(tp, JSON.stringify({ type: 'user', message: { role: 'user', content: 'check `verifyToken` please' } }) + '\n');
+      const out = hookOutput(runHook('compress-tool-output.js', {
+        transcript_path: tp,
+        tool_name: 'Bash',
+        tool_input: { command: 'node --test' },
+        tool_response: tap,
+      })).hookSpecificOutput.updatedToolOutput;
+      assert.ok(out.includes('ok 11 - skipped case # SKIP database offline'));
+      assert.ok(out.includes('ok 12 - special `verifyToken` check'));
+      assert.ok(out.includes('not ok 13 - broken auth handler'));
+      assert.ok(out.includes('  error: expected 200 got 401'));
+      assert.ok(out.includes('# fail 1'));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('TaskOutput background log output is compressed like shell output', () => {
+    const lines = [
+      'TAP version 13',
+      ...Array.from({ length: 15 }, (_, i) => `ok ${i + 1} - background suite test ${i + 1}`),
+      '1..15',
+      '# tests 15',
+      '# pass 15',
+      '# fail 0',
+    ].join('\n');
+    const out = hookOutput(runHook('compress-tool-output.js', {
+      tool_name: 'TaskOutput',
+      tool_input: { task_id: 'bg-1' },
+      tool_response: lines,
+    })).hookSpecificOutput.updatedToolOutput;
+    assert.match(out, /passing-test\/progress lines omitted/);
+    assert.match(out, /# pass 15/);
+  });
+});
