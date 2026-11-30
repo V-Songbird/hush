@@ -2,7 +2,7 @@
   <img src="assets/banner-light.png#gh-light-mode-only" alt="Hush" width="900" />
   <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Hush" width="900" />
   <h1>Hush</h1>
-  <p><strong>Every answer in the shape you choose.</strong></p>
+  <p><strong>One clear, clickable answer at the end: what changed, why, and what to do next.</strong></p>
 </div>
 
 <p align="center"><strong>Available on</strong></p>
@@ -17,11 +17,11 @@
 
 ## What does it do?
 
-Hush is an add-on for Claude Code, the AI assistant that writes code for you. It makes every answer short, clear and the same shape.
+Hush is an add-on for Claude Code, the AI assistant that writes code for you. It cuts noisy logs while working and finishes every turn with one clear answer.
 
-Without it, the answer you need gets lost among the steps.
+Without it, the answer hides inside progress notes, test logs and long paragraphs.
 
-With Hush, you get one clear message at the end: what happened, what failed, and what to do next.
+With Hush, the desktop app folds progress notes into one line. Every answer puts the bold result first, then the cause, clickable file links and one next step.
 
 <p align="center"><img src="assets/mascot.svg" alt="Ember types under three progress messages and a log. Hush folds the messages into one line, a card offers the shape of the answer, and Ember answers calmly." width="700"></p>
 
@@ -68,29 +68,33 @@ To get a new version, follow [Update](docs/knowledge/install.md#update).
 ## How to use it
 
 - **Do nothing.** Hush works on its own from the next session.
-- **`/hush:config`** lets you pick how much you read, from `minimal` to `explainer`.
+- **`/hush:config`** picks how much you read, from `minimal` to `explainer`.
 - **`/hush:config only the result and the next step`** sets it in your own words.
-- **Say "explain this in depth"** to get one long answer when you need it.
+- **Say "explain this in depth"** for one long answer when you need it.
 - **Send `hush off`** to pause it for this session, and `hush on` to bring it back.
 
 Most people never change a setting. No setting removes a blocker, a pending approval, an unverified claim or anything left unchecked. [Hush settings](docs/knowledge/settings.md) lists all of them.
 
 ## Does it work?
 
-In recorded test sessions on September 28, 2026, Claude Opus 5.5 did nine coding jobs four times each, with and without Hush. Both setups got all 36 jobs right. With Hush, the assistant stayed quiet until the answer in 34 of 36 sessions, against 12 of 36 without it. That older Hush asked for silence while working. Today's Hush does not, so expect short progress notes; the desktop app folds them away.
+In recorded test sessions on November 29, 2026, Claude Opus 5.5 ran nine jobs three times each in Claude Code. Hush passed all 27 jobs, cut answers 43% (195 words against 344), and cut the average bill 6.9% ($0.326 against $0.350). File links appeared in 78% of sessions (93% with line numbers) against 0% alone.
+
+Every change clears four gates: isolated job checks, cap meters, 44 Sonnet 5.5 setting checks, and two blind AI judges. One paraphrases answers without copying past four words; another answers three cold-read questions from it (96.3% survival; a 92.6% draft was discarded).
+
+**Quiet jobs still cost more.** Small jobs cost $0.003 to $0.059 more; log-heavy jobs saved 12% to 32%. On Sonnet 5.5, [Hush 2.9.0](https://github.com/V-Songbird/hush/releases/tag/v2.9.0) cost 10.7% more.
+
+Opus 5.5 chart on [Hush 1.13.0](https://github.com/V-Songbird/hush/releases/tag/v1.13.0) (September 28, 2026):
 
 <p align="center"><img src="assets/hero.svg" alt="Words of play-by-play before the answer, one spike per session. Without Hush, 36 sessions average 15.4 words. With Hush, 36 sessions average 1.0 word." width="700"></p>
 
-**Hush cost more.** The average bill per session was 8% higher. The current Hush is not measured yet. Results vary between runs.
-
-[Hush benchmarks](docs/knowledge/benchmarks.md) has every batch, the method and every place Hush loses.
+Results vary between runs. [Hush benchmarks](docs/knowledge/benchmarks.md) holds every batch, method and loss.
 
 ## Good to know
 
-- **Short can skip a detail.** Ask for more when you need it, and check the result before you act on it.
-- **It does not save money.** Hush adds a little text to every request.
-- **The shape is asked for, not forced.** The assistant follows it most of the time, not always.
-- **It takes the one style slot.** To use another output style, turn Hush off.
+- **Savings come from noisy jobs.** Log trims cut Opus 5.5 bills 6.9%; quiet jobs and Sonnet 5.5 pay more.
+- **Short can skip a detail.** Ask for depth when needed, and check results first.
+- **The shape is requested, not forced.** The assistant follows it most times.
+- **It takes the one style slot.** Turn Hush off for another style.
 
 [Hush limits](docs/knowledge/limits.md) lists every limit in full.
 

@@ -38,7 +38,7 @@ The message must hold only those words. `stop hush` and `/hush off` work too. A 
 
 ## Scripts and agent pipelines
 
-A script that runs `claude -p` from a plain shell gets the voice without [its app part](how-it-works.md#the-app-part). One started from inside a desktop session gets the app part too. When nobody reads the reply, such as an agent in a pipeline, the voice only adds cost. To run one session without it, turn the plugin off for that run:
+A script that runs `claude -p` from a plain shell, an SDK session or VS Code gets the voice without [its app part](how-it-works.md#the-app-part). One started from inside a desktop session gets the app part too. When nobody reads the reply, such as an agent in a pipeline, the voice only adds cost. To run one session without it, turn the plugin off for that run:
 
 ```bash
 claude -p --settings '{"enabledPlugins":{"hush@foundry":false}}' "Your prompt"
@@ -123,7 +123,7 @@ In PowerShell the variable stays set for that window. To clear it:
 Remove-Item Env:HUSH_WRAP
 ```
 
-The Claude Opus 5.5 and Claude Opus 5 batches on [Hush benchmarks](benchmarks.md) were measured with `HUSH_WRAP=1` set. The Claude Sonnet 5.5 batches do not record it.
+The Claude Opus 5.5 and Claude Opus 5 batches on [Hush benchmarks](benchmarks.md) were measured with `HUSH_WRAP=1` set. The November 17 and November 23, 2026 Claude Sonnet 5.5 batches do not record it.
 
 ## The output style line
 
@@ -189,7 +189,7 @@ The box exists only in the desktop app. In a terminal the "Next:" line carries t
 
 ### How a setting reaches the assistant
 
-At session start, and after compaction, a hook hands any setting you changed to the assistant as a short reminder. In a terminal or `claude -p`, with every setting at its default, it adds nothing. On every other host the same hook also sends [the voice's app part](how-it-works.md#the-app-part). Only `HUSH_DISABLE=1` stops it.
+At session start, and after compaction, a hook hands any setting you changed to the assistant as a short reminder. Outside the desktop app, with every setting at its default, it adds nothing. Where the desktop app runs, the same hook also sends [the voice's app part](how-it-works.md#the-app-part). Only `HUSH_DISABLE=1` stops it.
 
 A missing or broken settings file falls back to the defaults.
 
