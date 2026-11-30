@@ -7,7 +7,7 @@ import { EN, ES, isSpanish } from './register'
 
 // Each hook here stands for the engine beneath the mod: its own row.
 const mount = async ($: Engine, on: On, text: string, surface: 'desktop' | 'terminal' = 'desktop', disable?: string) => {
-  on('ui.render', ($, e) => $.ui.resolve(e).Text({ children: `engine: ${e.props.text}` }))
+  on('ui.render', { component: 'AssistantMessage' }, ($, e) => $.ui.resolve(e).Text({ children: `engine: ${e.props.text}` }))
   on('env.get', (_, e) => ({ value: e.name === 'HUSH_DISABLE' ? disable : undefined }))
 
   return $.ui.mount({ plugin: 'hush', component: 'AssistantMessage', surface, props: { text, isFirstOfReply: true } } as never)
@@ -62,7 +62,7 @@ const foldedLine = async ($: Engine, on: On) => {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: 's1' }))
   on('store.get', (_, e) => ({ value: e.key === 'folds-4:s1' ? { folds: [FOLD], loose: withHeads(NO_HEADS, ['Done.']) } : undefined }))
-  on('ui.render', ($, e) => $.ui.resolve(e).Text({ children: 'engine' }))
+  on('ui.render', { component: 'AssistantMessage' }, ($, e) => $.ui.resolve(e).Text({ children: `engine: ${e.props.text}` }))
   await $.session.start({ surface: 'desktop', isInteractive: true, cwd: '/work' } as never)
   const ui = await $.ui.mount({ plugin: 'hush', component: 'AssistantMessage', surface: 'desktop', props: { text: 'Now I check the store.', isFirstOfReply: true } } as never)
   const all = JSON.stringify(await ui.find({ type: 'Box' }))
@@ -96,4 +96,44 @@ test('the language setting names Spanish in its own words, in English or as a ta
     Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' && v !== null ? keys(v).map(sub => `${k}.${sub}`) : [k])).sort()
 
   expect(keys(ES)).toEqual(keys(EN))
+})
+
+test('pressing the toggle opens and closes both head and member rows while keeping a stable Button key', async ($, on) => {
+  const twoFold = {
+    head: 'Now I check the store.',
+    final: 'Done.',
+    texts: ['Now I check the store.', 'Next step here.'],
+    risky: ['Now I check the store.'],
+    errors: 1,
+  }
+  let reads = 0
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.id', () => ({ value: 's1' }))
+  on('settings.read', () => {
+    reads++
+    return { value: { language: 'Español' } }
+  })
+  on('store.get', () => ({ value: { folds: [twoFold], loose: withHeads(NO_HEADS, ['Done.']) } }))
+  on('ui.render', { component: 'AssistantMessage' }, ($, e) => $.ui.resolve(e).Text({ children: `engine: ${e.props.text}` }))
+  await $.session.start({ surface: 'desktop', isInteractive: true, cwd: '/work' } as never)
+
+  const headUi = await $.ui.mount({ plugin: 'hush', component: 'AssistantMessage', surface: 'desktop', props: { text: 'Now I check the store.', isFirstOfReply: true } } as never)
+  const memberUi = await $.ui.mount({ plugin: 'hush', component: 'AssistantMessage', surface: 'desktop', props: { text: 'Next step here.', isFirstOfReply: false } } as never)
+
+  expect((await memberUi.find({ type: 'Text' }))?.text).toBe('engine: ')
+  const toggleKey = 'toggle-Now I check the store.'
+  expect((await headUi.find({ type: 'Button', key: toggleKey }))?.text).toContain('▸ Ver 2 mensajes de avance')
+
+  await headUi.press({ key: toggleKey })
+  expect((await headUi.find({ type: 'Button', key: toggleKey }))?.text).toContain('▾ Ocultar 2 mensajes de avance')
+  expect((await headUi.find({ type: 'Text', text: /engine:/ }))?.text).toBe('engine: Now I check the store.')
+  expect((await memberUi.find({ type: 'Text' }))?.text).toBe('engine: Next step here.')
+
+  await headUi.press({ key: toggleKey })
+  expect((await headUi.find({ type: 'Button', key: toggleKey }))?.text).toContain('▸ Ver 2 mensajes de avance')
+  expect((await memberUi.find({ type: 'Text' }))?.text).toBe('engine: ')
+  expect(reads).toBe(1)
+
+  await headUi.unmount()
+  await memberUi.unmount()
 })

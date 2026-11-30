@@ -33,6 +33,7 @@ const CAP_ENUMERATE = 2000;
 // and per-file counts keep the file map intact. compress() uses the same floor
 // for same-shape collapse (collapseTemplates) and for the line cap (capLines).
 const GREP_MIN_CHARS = 4000;
+const GREP_MIN_SAVED_CHARS = 600;
 const GREP_KEEP_PER_FILE = 3;
 
 function intEnv(name, fallback) {
@@ -1249,7 +1250,7 @@ function requestsEnumeration(prompt) {
 const GREP_MATCH_RE = /^(.*?):(\d+):/;
 const GREP_SINGLE_RE = /^\d+:/;
 
-function compressGrep(content, relevanceTokens, fileLabel, decision, sessionId) {
+function compressGrep(content, relevanceTokens, fileLabel, decision, sessionId, minSaved = 1) {
   const lines = content.split("\n");
   if (decision) { decision.linesIn = lines.length; decision.omitted = 0; }
   const named = relevanceMatcher(lines, relevanceTokens);
@@ -1293,6 +1294,7 @@ function compressGrep(content, relevanceTokens, fileLabel, decision, sessionId) 
   const summary = [...perFile.entries()]
     .filter(([, s]) => s.total > s.shown)
     .map(([file, s]) => `${file}: ${s.total} matches, ${s.shown} shown`);
+  if (minSaved > 1 && content.length - (kept.join("\n").length + summary.join("\n").length + 180) < minSaved) return content;
   // Written BEFORE the marker that names it, and only named when the write
   // actually landed — a retrieval instruction pointing at a file that isn't
   // there is worse than the re-run advice it replaced.
@@ -2039,7 +2041,7 @@ function main() {
       const decision = { tool: "Read", bytesIn: file.content.length, bytesOut: file.content.length, retrieval: sideRead };
       const bulkLogRange = isRangeRead && !sideRead && isLogPath(filePath) && file.content.length >= SIDECAR_MIN_CHARS;
       if (bulkLogRange || (!isRangeRead && (isLogPath(filePath) || isGeneratedPath(filePath) || sideRead))) {
-        let out = compress(file.content, undefined, true, enumerate, relevance, scale, data.session_id, sideRead, undefined, decision, undefined, true);
+        let out = compress(file.content, undefined, true, enumerate, relevance, scale, data.session_id, sideRead, undefined, decision, sideRead, true);
         // L<n> in this view counts from the slice, so a Read of the source file
         // must add the slice's start.
         if (bulkLogRange && out !== file.content) {
@@ -2090,7 +2092,9 @@ function main() {
         (typeof ti.path === "string" && ti.path) ||
         (response.filenames && response.filenames[0]) ||
         undefined;
-      out = compressGrep(content, relevance, label, decision, data.session_id);
+      const collapsed = compressGrep(content, relevance, label, decision, data.session_id, GREP_MIN_SAVED_CHARS);
+      if (content.length - collapsed.length >= GREP_MIN_SAVED_CHARS) out = collapsed;
+      else Object.assign(decision, { omitted: 0, recovery: undefined, recoveryPath: undefined, sidecarPath: undefined, retention: undefined });
     }
     decision.bytesOut = out.length;
     decision.action = out === content ? "passthrough" : "grep-collapse";

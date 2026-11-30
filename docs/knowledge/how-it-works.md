@@ -85,13 +85,13 @@ The voice applies whenever the plugin is enabled. It holds Claude Code's one out
 Four sections of the voice cover what the desktop app draws and opens:
 
 - Footnotes, math, `search_tree`, `<kbd>` and local images.
-- File cards and the links the app opens as places, such as a session or a Terminal tab.
+- File cards for created files, line links for edited lines, and the links the app opens as places, such as a session or a Terminal tab.
 - Visuals, such as widgets and panes.
-- The app's own signals, such as the task list and the next-step box.
+- The app's own signals, such as the task list and the next-step box, batched into the closing turn.
 
-A terminal session has none of those, and neither does `claude -p`. So those sections are not in the style file. A hook sends them at session start, and again after compaction, on every other host. The style file is 5.4 KB and the app part 2.8 KB.
+A terminal session has none of those, and neither do `claude -p`, SDK sessions, VS Code or remote sessions. So those sections are not in the style file. A hook sends them at session start, and again after compaction, only where the desktop app runs. The style file is 5.4 KB and the app part 2.7 KB.
 
-Hush tells the two apart by `CLAUDE_CODE_ENTRYPOINT`: `cli` is the terminal and `sdk-cli` is `claude -p`. Any other value gets the whole voice. A `claude -p` started from inside a desktop session inherits that session's value, so it gets the app part too. `HUSH_DISABLE=1` stops the hook, and with it the app part.
+Hush tells the hosts apart by `CLAUDE_CODE_ENTRYPOINT`: `cli`, `sdk-cli`, `sdk-ts`, `sdk-py`, `claude-vscode`, `local-agent`, `claude-code-github-action`, `remote` and `ssh-remote` skip the app part. A `claude -p` started from inside a desktop session inherits that session's `claude-desktop` value, so it gets the app part too. `HUSH_DISABLE=1` stops the hook, and with it the app part.
 
 ## What happens to a command's output
 
@@ -141,9 +141,9 @@ When your prompt asks for every item of something, such as "list every warning",
 
 The Read tool gets the failing-run trim on logs and on files nobody writes by hand. Those are lockfiles, minified bundles, source maps, and anything under `node_modules`, `dist`, `.next` or `__pycache__`.
 
-Other files come back untouched. So does a read with an offset or a limit, unless it takes 15,000 characters or more of a log. That slice is saved to a file like any other large output, and a smaller read of that file comes back whole.
+Other files come back untouched. So does a read with an offset or a limit, unless it takes 15,000 characters or more of a log. That slice is saved to a file like any other large output, and a read of up to 250 lines from a saved file comes back whole without re-folding.
 
-A Grep list of 4,000 characters or more is shortened. Hush keeps the first 3 matches in each file and every match that reads like a warning or an error. It counts the rest per file and saves the full list to a file.
+A Grep list of 4,000 characters or more is shortened when the trim saves at least 600 characters. Hush keeps the first 3 matches in each file and every match that reads like a warning or an error. It counts the rest per file and saves the full list to a file.
 
 Hush keeps a match as a warning or error match by its text after `path:line:`, never by its file path, and keeps a match that names something your prompt quoted whatever its path.
 
@@ -234,4 +234,4 @@ Some texts stay drawn:
 
 Each session keeps its folds when you reopen it, for the eight newest sessions. Every other reply and every other surface, the terminal included, is left to the app whole.
 
-The mod adds no command, and nothing leaves your machine. No rendered check of it is published. `HUSH_DISABLE=1` turns it off.
+The mod adds no command, and nothing leaves your machine. Automated mod tests and light and dark preview checks verify its folds and contrast. `HUSH_DISABLE=1` turns it off.
