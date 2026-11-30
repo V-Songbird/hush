@@ -1,1 +1,1 @@
-No records line. Do not list the docs and memory you wrote at the end of the message. A doc the reader must open for the next step still gets its card or link where the step names it.
+No records line. Still write any notes or docs the project asks for, silently: never mention or link notes, memory, task notes or `.md` record files anywhere in the message outside the "Next:" line. A doc the reader must open for the next step goes only on the "Next:" line.

@@ -16,7 +16,7 @@ const { combineActions, buildRecord, recoveryGap, sizeGap, fieldGap, debugManife
 const sidecarStore = require("./lib/sidecar-store");
 const { coreOff, isOff } = require("./lib/gate");
 
-const WATCHED_TOOLS = new Set(["Bash", "PowerShell", "Read", "Grep"]);
+const WATCHED_TOOLS = new Set(["Bash", "PowerShell", "Read", "Grep", "TaskOutput"]);
 
 // Caps are in lines. Passing output is mostly noise (install trees, progress
 // logs); failing output is evidence, so it keeps ~4x more.
@@ -149,7 +149,7 @@ function collapseTemplates(lines, relevanceTokens, failed) {
   const named = relevanceMatcher(lines, relevanceTokens);
   const goNames = new Set(goFailureIdx(lines, true));
   const context = new Set(failed ? contextIdx(lines) : []);
-  const exempt = (line, i) => isKeepLine(line) || named(line) || goNames.has(i) || context.has(i);
+  const exempt = (line, i) => HUSH_MARKER_RE.test(line) || isKeepLine(line) || named(line) || goNames.has(i) || context.has(i);
   const out = [];
   let runStart = -1;
   let anchorTokens = null;
@@ -430,7 +430,148 @@ function relevanceLineIdx(lines, relevanceTokens) {
   return lines.map((line, i) => (named(line) ? i : -1)).filter((i) => i !== -1);
 }
 
-const FOLD_MARKER_RE = /^\[hush hook: (\d+) similar lines collapsed |^\[hush: previous line repeated (\d+)x\]$/;
+const FOLD_MARKER_RE =
+  /^\[hush hook: (\d+) similar lines collapsed |^\[hush: previous line repeated (\d+)x\]$|^\[hush hook: (\d+) passing-test\/progress lines omitted /;
+
+const FILTER_MIN_SPAN = 3;
+const FILTER_CMD_TEST_RE = /\b(?:test|pytest|vitest|jest|mocha|ava|cargo|go)\b/i;
+const FILTER_CMD_PKG_RE = /\b(?:npm|pnpm|yarn|bun|pip3?|uv|cargo|git)\b/i;
+const TAP_PASS_OK_RE = /^\s*ok \d+\b/;
+const TAP_SKIP_TODO_RE = /#\s*(?:SKIP|TODO)\b/i;
+const TAP_SUBTEST_RE = /^\s*# Subtest:/;
+const TAP_PLAN_RE = /^\s*1\.\.\d+\s*$/;
+const TAP_YAML_START_RE = /^\s+---$/;
+const SPEC_TICK_RE = /^\s*[✓✔]\s+\S/;
+const JEST_PASS_FILE_RE = /^\s*PASS\s+\S/;
+const JEST_SUMMARY_RE = /^\s*(?:Test Suites|Test Files|Tests):\s+\d/;
+const PYTEST_BANNER_RE = /^={3,} (?:test session starts|\d+ passed.*={3,})/;
+const PYTEST_PASS_LINE_RE = /^\S+::\S+\s+PASSED(?:\s+\[\s*\d+%\])?\s*$/;
+const PYTEST_DOTS_RE = /^\s*\.+[.sxp]*\s*(?:\[\s*\d+%\])?\s*$/;
+const CARGO_RESULT_RE = /^test result: (?:ok|FAILED)\./;
+const CARGO_OK_LINE_RE = /^test \S+ \.\.\. ok$/;
+const CARGO_BUILD_PROGRESS_RE = /^\s*(?:Compiling|Checking|Downloading|Downloaded|Fresh|Locking|Unpacking) \S+ v\d/;
+const GO_RUN_LINE_RE = /^=== RUN\s+(\S+)\s*$/;
+const GO_PASS_LINE_RE = /^--- PASS: (\S+)\s+\(/;
+const PKG_PROGRESS_RE =
+  /^(?:npm notice\b.*|\d+ packages? are looking for funding|\s*run `npm fund` for details\s*|Progress: resolved \d+.*|\s*Requirement already satisfied: \S+.*|\s*(?:Downloading|Using cached) \S+.*|(?:remote:\s*)?(?:Enumerating|Counting|Compressing|Receiving|Resolving) objects:\s+\d+%.*)$/;
+
+function filteredNoiseMarker(n) {
+  return `[hush hook: ${n} passing-test/progress lines omitted from this view, none with warnings/errors/failures]`;
+}
+
+// Surgical pre-cap filter for sub-4KB and larger command outputs: drops
+// per-test pass ticks and package/VCS progress chatter while keeping every
+// keep line, every prompt-named token, every failure/skip/todo line, and every
+// runner summary count line verbatim. A span is replaced only when its raw
+// characters exceed the marker's own length, so this step never grows output.
+function filterCommandNoise(lines, command, relevanceTokens, failed) {
+  if (isOff("HUSH_FILTER") || lines.length < FILTER_MIN_SPAN) return lines;
+  const cmd = typeof command === "string" ? unwrapCommand(command) : "";
+  const isTap = lines.some((l) => TAP_VERSION_RE.test(l));
+  const isJest = lines.some((l) => JEST_SUMMARY_RE.test(l));
+  const isPytest = FILTER_CMD_TEST_RE.test(cmd) || lines.some((l) => PYTEST_BANNER_RE.test(l));
+  const isCargo = /\bcargo\b/i.test(cmd) || lines.some((l) => CARGO_RESULT_RE.test(l));
+  const isGo = /\bgo\s+test\b/i.test(cmd);
+  const isTestCmd = isTap || isJest || isPytest || isCargo || isGo || FILTER_CMD_TEST_RE.test(cmd);
+  const isPkgCmd = FILTER_CMD_PKG_RE.test(cmd);
+  if (!isTestCmd && !isPkgCmd) return lines;
+
+  const named = relevanceMatcher(lines, relevanceTokens);
+  const protectedLine = (line) => HUSH_MARKER_RE.test(line) || isKeepLine(line) || named(line);
+  const drop = new Uint8Array(lines.length);
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (protectedLine(line)) continue;
+
+    if (isTap) {
+      if (TAP_PASS_OK_RE.test(line) && !TAP_SKIP_TODO_RE.test(line)) {
+        drop[i] = 1;
+        if (i + 1 < lines.length && TAP_YAML_START_RE.test(lines[i + 1])) {
+          let end = -1;
+          let cleanBlock = true;
+          for (let j = i + 1; j < lines.length && j - i <= TAP_YAML_MAX; j++) {
+            if (protectedLine(lines[j])) {
+              cleanBlock = false;
+              break;
+            }
+            if (TAP_YAML_END_RE.test(lines[j])) {
+              end = j;
+              break;
+            }
+          }
+          if (cleanBlock && end !== -1) {
+            for (let j = i + 1; j <= end; j++) drop[j] = 1;
+            i = end;
+          }
+        }
+        continue;
+      }
+      if (!failed && (TAP_SUBTEST_RE.test(line) || (i > 0 && i < lines.length - 1 && TAP_PLAN_RE.test(line)))) {
+        drop[i] = 1;
+        continue;
+      }
+    }
+
+    if (isTestCmd) {
+      if (SPEC_TICK_RE.test(line) || (isJest && JEST_PASS_FILE_RE.test(line))) {
+        drop[i] = 1;
+        continue;
+      }
+      if (isPytest && (PYTEST_PASS_LINE_RE.test(line) || PYTEST_DOTS_RE.test(line))) {
+        drop[i] = 1;
+        continue;
+      }
+      if (isCargo && CARGO_OK_LINE_RE.test(line)) {
+        drop[i] = 1;
+        continue;
+      }
+      if (isGo) {
+        const runMatch = GO_RUN_LINE_RE.exec(line);
+        const passMatch = runMatch && i + 1 < lines.length && !protectedLine(lines[i + 1]) ? GO_PASS_LINE_RE.exec(lines[i + 1]) : null;
+        if (passMatch && passMatch[1] === runMatch[1]) {
+          drop[i] = 1;
+          drop[i + 1] = 1;
+          i++;
+          continue;
+        }
+      }
+    }
+
+    if ((isCargo && CARGO_BUILD_PROGRESS_RE.test(line)) || (isPkgCmd && PKG_PROGRESS_RE.test(line))) {
+      drop[i] = 1;
+    }
+  }
+
+  const out = [];
+  let spanStart = -1;
+  const flushSpan = (end) => {
+    const count = end - spanStart;
+    if (count >= FILTER_MIN_SPAN) {
+      let chars = count - 1;
+      for (let k = spanStart; k < end; k++) chars += lines[k].length;
+      const marker = filteredNoiseMarker(count);
+      if (chars > marker.length + 20) {
+        out.push(marker);
+        spanStart = -1;
+        return;
+      }
+    }
+    for (let k = spanStart; k < end; k++) out.push(lines[k]);
+    spanStart = -1;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    if (drop[i]) {
+      if (spanStart === -1) spanStart = i;
+    } else {
+      if (spanStart !== -1) flushSpan(i);
+      out.push(lines[i]);
+    }
+  }
+  if (spanStart !== -1) flushSpan(lines.length);
+  return out;
+}
 
 function capLines(lines, cap, relevanceTokens) {
   if (lines.length <= cap) return lines;
@@ -464,7 +605,7 @@ function capLines(lines, cap, relevanceTokens) {
   for (let i = 0; i < lines.length; i++) {
     if (!kept.has(i)) {
       const folded = FOLD_MARKER_RE.exec(lines[i]);
-      cut += folded ? Number(folded[1] || folded[2]) : 1;
+      cut += folded ? Number(folded[1] || folded[2] || folded[3]) : 1;
       continue;
     }
     if (cut) out.push(omittedMarker(cut));
@@ -1723,7 +1864,7 @@ const isSidecarPath = sidecarStore.isSidecarPath;
 // observation side-channel: the return value is identical whether or not a
 // decision object is supplied. `fileRead` marks a Read's file content: its
 // failure words still guard the fold, but no failure note follows the cap.
-function compress(text, exitCode, isDump, enumerate, relevanceTokens, scale, sessionId, noSidecar, hostMayTruncate, decision, bounded, fileRead) {
+function compress(text, exitCode, isDump, enumerate, relevanceTokens, scale, sessionId, noSidecar, hostMayTruncate, decision, bounded, fileRead, command) {
   const original = String(text);
   const unescaped = resolveCarriageReturns(stripAnsi(original));
   const cleaned = escapeMarkerLookalikes(unescaped);
@@ -1790,11 +1931,16 @@ function compress(text, exitCode, isDump, enumerate, relevanceTokens, scale, ses
   // exact repeats folded, for the reason it passes whole below that: its rows
   // are the names or code lines asked for, all of one shape.
   const deduped = dedupeConsecutive(cleaned.split("\n"));
+  const filtered =
+    !enumerate && !bounded && !isDump && !fileRead && typeof command === "string" && command.length > 0
+      ? filterCommandNoise(deduped, command, relevanceTokens, failed)
+      : deduped;
+  const noiseFiltered = filtered.length < deduped.length;
   // A dump's exit code says whether the file printed, not whether the text it
   // printed reports a failure, so its fold reads the text.
   const foldFailed = failed || (isDump && looksLikeFailure(cleaned));
-  const folded = !enumerate && !bounded && !short ? collapseTemplates(deduped, relevanceTokens, foldFailed) : deduped;
-  let collapsed = folded.length < deduped.length;
+  const folded = !enumerate && !bounded && !short ? collapseTemplates(filtered, relevanceTokens, foldFailed) : filtered;
+  let collapsed = folded.length < filtered.length;
   let capped, lines, out;
   const build = (from) => {
     lines = capLines(from, cap, relevanceTokens);
@@ -1818,7 +1964,7 @@ function compress(text, exitCode, isDump, enumerate, relevanceTokens, scale, ses
     if (note) out += `\n${note}`;
     else {
       collapsed = false;
-      build(deduped);
+      build(filtered);
     }
   }
   // Line accounting for the manifest, derived from the view itself rather than
@@ -1831,6 +1977,7 @@ function compress(text, exitCode, isDump, enumerate, relevanceTokens, scale, ses
   if (decision && !decision.action) {
     if (capped) decision.action = "cap";
     else if (collapsed) decision.action = "template-collapse";
+    else if (noiseFiltered) decision.action = "command-filter";
     else if (enumerate) decision.action = "enumerate-passthrough";
     else if (out === original) decision.action = "passthrough";
     else decision.action = "scrub-only"; // ansi/CR/dupe/exit-marker cleanup or a marker escape only
@@ -2113,6 +2260,7 @@ function main() {
   }
 
   const command = data.tool_input && data.tool_input.command;
+  const cmdHint = command || (data.tool_name === "TaskOutput" ? "TaskOutput" : undefined);
   const isDump = isFileDump(command);
   const bounded = isBoundedPrint(command);
   const exitWrapped = isExitWrapped(data);
@@ -2136,7 +2284,7 @@ function main() {
     const decision = { bytesIn: response.length };
     const text = wrapped ? wrapped.cleanText : response;
     const asData = isData(text, exitCode);
-    let out = compress(text, asData ? 0 : exitCode ?? noCode, isDump, enumerate, relevance, scale, data.session_id, undefined, true, decision, bounded || asData);
+    let out = compress(text, asData ? 0 : exitCode ?? noCode, isDump, enumerate, relevance, scale, data.session_id, undefined, true, decision, bounded || asData, false, cmdHint);
     if (wrapped && exitCode !== null) out += `\n${exitNote(exitCode)}`;
     decision.bytesOut = out.length;
     if (!decision.recovery) decision.recovery = "rerun-command";
@@ -2166,7 +2314,7 @@ function main() {
         const decision = {};
         const text = fieldWrapped ? fieldWrapped.cleanText : next[field];
         const asData = field === "stdout" && isData(text, exitCode);
-        let out = compress(text, asData ? 0 : exitCode ?? noCode, isDump, enumerate, relevance, scale, data.session_id, undefined, true, decision, bounded || asData);
+        let out = compress(text, asData ? 0 : exitCode ?? noCode, isDump, enumerate, relevance, scale, data.session_id, undefined, true, decision, bounded || asData, false, cmdHint);
         // Only the field that supplied the code is stripped and annotated; a
         // malformed trailer there is stripped with no note.
         if (fieldWrapped && exitCode != null) out += `\n${exitNote(exitCode)}`;
@@ -2217,6 +2365,7 @@ module.exports = {
   resolveCarriageReturns,
   escapeMarkerLookalikes,
   dedupeConsecutive,
+  filterCommandNoise,
   collapseTemplates,
   capLines,
   omittedMarker,

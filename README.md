@@ -77,11 +77,11 @@ Most people never change a setting. No setting removes a blocker, a pending appr
 
 ## Does it work?
 
-In recorded test sessions on November 29, 2026, Claude Opus 5.5 ran nine jobs three times each in Claude Code. Hush passed all 27 jobs, cut answers 43% (195 words against 344), and cut the average bill 6.9% ($0.326 against $0.350). File links appeared in 78% of sessions (93% with line numbers) against 0% alone.
+In recorded test sessions (Claude Code, November 30, 2026), Opus 5.5 and Sonnet 5.5 ran 180 jobs against no plugin, Chisle, ponytail and caveman. Automatic checks graded each job, and blind reader sessions tested what stayed clear.
 
-Every change clears four gates: isolated job checks, cap meters, 44 Sonnet 5.5 setting checks, and two blind AI judges. One paraphrases answers without copying past four words; another answers three cold-read questions from it (96.3% survival; a 92.6% draft was discarded).
+On Opus 5.5, Hush passed 18 of 18 jobs, wrote 199 words (314 to 439 elsewhere) and cut bills ($0.260 against $0.271). It led blind reader tests (100.0% and 94.4%) and linked files in 94% to 100% of answers.
 
-**Quiet jobs still cost more.** Small jobs cost $0.003 to $0.059 more; log-heavy jobs saved 12% to 32%. On Sonnet 5.5, [Hush 2.9.0](https://github.com/V-Songbird/hush/releases/tag/v2.9.0) cost 10.7% more.
+**Chisle cost less on Opus 5.5 ($0.225), and ponytail passed 18 of 18 at $0.097 on Sonnet 5.5 (Hush: 17 of 18, $0.100). Shorter answers also kept 77.8% to 79.2% of detail items.**
 
 Opus 5.5 chart on [Hush 1.13.0](https://github.com/V-Songbird/hush/releases/tag/v1.13.0) (September 28, 2026):
 
@@ -91,8 +91,8 @@ Results vary between runs. [Hush benchmarks](docs/knowledge/benchmarks.md) holds
 
 ## Good to know
 
-- **Savings come from noisy jobs.** Log trims cut Opus 5.5 bills 6.9%; quiet jobs and Sonnet 5.5 pay more.
-- **Short can skip a detail.** Ask for depth when needed, and check results first.
+- **Savings come from noisy jobs.** Log and test-output trims lower Opus 5.5 bills below no plugin, while quiet jobs pay a small voice overhead.
+- **Short can skip secondary details.** Ask for depth when needed, and open linked files for full context.
 - **The shape is requested, not forced.** The assistant follows it most times.
 - **It takes the one style slot.** Turn Hush off for another style.
 
