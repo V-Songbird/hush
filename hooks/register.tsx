@@ -28,20 +28,30 @@ export const ES: typeof EN = {
   },
 }
 
+const SPANISH_NAMES = ['en', 'es'].map(d => new Intl.DisplayNames([d], { type: 'language' }).of('es')!.toLowerCase())
+
 /** Whether Claude Code's `language` setting, free text such as "Español", "Spanish" or "es-MX", names Spanish. */
 export const isSpanish = (v: unknown): boolean => {
   if (typeof v !== 'string') return false
   const t = v.trim().toLowerCase()
-  return /^es(?:$|[-_])/.test(t) || ['en', 'es'].some(d => t.startsWith(new Intl.DisplayNames([d], { type: 'language' }).of('es')!.toLowerCase()))
+  return /^es(?:$|[-_])/.test(t) || SPANISH_NAMES.some(name => t.startsWith(name))
 }
 
-/** The mod's strings for the `language` setting; English when it is unset, unknown or unreadable. */
-async function stringsOf($: EngineInterface): Promise<typeof EN> {
+const lang = atom({ plugin: 'hush', key: 'lang' } as const, '' as '' | 'es' | 'en', { shape: 'lang-1' })
+
+async function readLang($: EngineInterface): Promise<'es' | 'en'> {
   try {
-    return isSpanish(await $.settings.read({ key: 'language' })) ? ES : EN
+    return isSpanish(await $.settings.read({ key: 'language' })) ? 'es' : 'en'
   } catch {
-    return EN
+    return 'en'
   }
+}
+
+/** The mod's strings for the `language` setting; pure in ui.render, reading the cached session atom. */
+async function stringsOf($: EngineInterface): Promise<typeof EN> {
+  const cached = await read($, lang)
+  const picked = cached !== '' ? cached : await readLang($)
+  return picked === 'es' ? ES : EN
 }
 
 /** HUSH_DISABLE=1, read as `hooks/lib/gate.js` reads it: the product-wide off switch stops the mod too. */
@@ -219,8 +229,8 @@ async function drawFolded(
   const line = (
     // The desktop draws its own button and ignores a nested `Text`'s props, so the Button dims
     // and the marks sit beside it, where their colour shows.
-    <Box key={`fold-${fold.head}`} flexDirection="row">
-      <Button plain dimColor onPress={toggle}>{`${isOpen ? '▾' : '▸'} ${label.text}`}</Button>
+    <Box key={`fold-${fold.head}`} flexDirection="row" flexWrap="wrap">
+      <Button key={`toggle-${fold.head}`} plain dimColor onPress={toggle}>{`${isOpen ? '▾' : '▸'} ${label.text}`}</Button>
       {label.errors === undefined ? null : <Text color="error">{` · ${label.errors}`}</Text>}
       {label.warnings === undefined ? null : <Text color="warning">{` · ${label.warnings}`}</Text>}
     </Box>
@@ -245,6 +255,8 @@ export const register: Register = on => {
     await update($, folds, () => (isFolds(saved) ? saved : EMPTY))
     await update($, opened, () => [])
     await update($, live, () => NO_LIVE)
+    const picked = await readLang($)
+    await update($, lang, () => picked)
     pending = null
     isContinued = false
     isAsked = false
@@ -252,6 +264,12 @@ export const register: Register = on => {
 
     return next(e)
   })
+
+  on('classic.ConfigChange', async ($, e, next) => {
+    const picked = await readLang($)
+    await update($, lang, () => picked)
+    return next(e)
+  }).catch(($, e, next) => next(e))
 
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined && !(await isDisabled($))) {
