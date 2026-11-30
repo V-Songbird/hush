@@ -29,23 +29,11 @@ In the desktop app, progress notes fold into one line. Each final answer opens w
 
 **You ask:** "The login test fails. Fix it."
 
-**You get:** one message, like this:
+**You get:** one message:
 
-```text
-**The login test passes again. The token check compared text with a number.**
+<p align="center"><img src="assets/example.svg" alt="A chat with Claude when Hush is on. You write: The login test fails. Fix it. Claude answers. In bold: The login test passes again. The token check compared text with a number. Then: verifyToken read the expiry as text, so every token looked expired. I changed one line, the link auth.js:58, to read it as a number. npm test passes: 212 passed, 0 failed, 0 skipped. I did not try a real login in the browser. Last: Next: open the link auth.js:58 and read the one-line change." width="700"></p>
 
----
-
-`verifyToken` read the expiry as text, so every token looked expired.
-I changed one line, auth.js:58, to read it as a number.
-
-`npm test` passes: 212 passed, 0 failed, 0 skipped.
-I did not try a real login in the browser.
-
----
-
-**Next:** open auth.js:58 and read the one-line change.
-```
+*Illustration, not a recording.*
 
 ## Install
 
