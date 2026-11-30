@@ -1,7 +1,7 @@
 {
   "name": "hush",
   "version": "2.11.0",
-  "description": "Every answer in the shape you choose: one result-first message you configure, steps folded away, and long tool output trimmed without losing an error.",
+  "description": "Result-first answers in the shape you choose for Claude Code: folds intermediate steps in Desktop, trims noisy logs and passing tests without losing errors, links files with line numbers, and adapts via /hush:config.",
   "license": "MIT",
   "author": {
     "name": "Victor Villegas",

@@ -3,6 +3,8 @@ type: knowledge
 summary: "Every published Hush measurement: the November 30, 2026 five-setup head-to-head on Claude Opus 5.5 and Claude Sonnet 5.5 (with blind cold-read judges and 88 settings-fidelity checks), the November 29, 2026 desktop batch, the 1.13.0 voice on Claude Opus 5.5, the 1.11.1 voice on Claude Opus 5, the 2.9.0 and 2.9.1 voices on Claude Sonnet 5.5, Hush 2.6.6 next to three rival setups, and where Hush loses; read before changing a published number."
 related_files:
   - README.md
+  - assets/hero.svg
+  - assets/hero-1130.svg
   - output-styles/hush.md
   - hooks/compress-tool-output.js
   - hooks/style-settings.js
@@ -141,7 +143,7 @@ Batch `o55-451-495ce18f`, started September 28, 2026: nine fixture jobs, four ru
 | Claude Opus 5.5 | No plugin | 36/36 | 28/36 | 369 | $0.255 |
 | Claude Opus 5.5 | Hush | 36/36 | 36/36 | 271 | $0.275 |
 
-<p align="center"><img src="../../assets/hero.svg" alt="One spike per recorded session on Claude Opus 5.5 for words of play-by-play before the answer: 36 sessions without Hush average 15.4 words and 28 speak at most once; 36 sessions of the same nine jobs with Hush average 1.0 word, and all 36 speak at most once." width="700"></p>
+<p align="center"><img src="../../assets/hero-1130.svg" alt="One spike per recorded session on Claude Opus 5.5 for words of play-by-play before the answer: 36 sessions without Hush average 15.4 words and 28 speak at most once; 36 sessions of the same nine jobs with Hush average 1.0 word, and all 36 speak at most once." width="700"></p>
 
 <details>
 <summary>Watch the recorded demo: one real session each on Claude Opus 5.5, paced by each session's recorded time</summary>

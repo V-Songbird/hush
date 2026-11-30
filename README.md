@@ -17,11 +17,11 @@
 
 ## What does it do?
 
-Hush is an add-on for Claude Code, the AI assistant that writes code for you. It cuts noisy logs while working and finishes every turn with one clear answer.
+Hush is an add-on for Claude Code, the AI assistant that writes code for you. It folds progress chatter, trims noisy logs without losing errors, and delivers every answer in the shape you choose.
 
-Without it, the answer hides inside progress notes, test logs and long paragraphs.
+Generic terse prompts drop context, skip file links and break under project `CLAUDE.md` rules. Hush trims passing test chatter on the wire while keeping every error intact.
 
-With Hush, the desktop app folds progress notes into one line. Every answer puts the bold result first, then the cause, clickable file links and one next step.
+In the desktop app, progress notes fold into one line. Each final answer opens with the bold outcome, links files and lines, keeps blockers visible, and ends with `Next:`.
 
 <p align="center"><img src="assets/mascot.svg" alt="Ember types under three progress messages and a log. Hush folds the messages into one line, a card offers the shape of the answer, and Ember answers calmly." width="700"></p>
 
@@ -75,24 +75,29 @@ To get a new version, follow [Update](docs/knowledge/install.md#update).
 
 Most people never change a setting. No setting removes a blocker, a pending approval, an unverified claim or anything left unchecked. [Hush settings](docs/knowledge/settings.md) lists all of them.
 
+<details>
+<summary>See three `/hush:config` presets (`minimal`, `standard`, `explainer`)</summary>
+
+<p align="center"><img src="assets/presets.svg" alt="One answer under three Hush presets. Minimal uses 22 words, standard uses 103 words with file cards, and explainer uses 118 words." width="700"></p>
+
+</details>
+
 ## Does it work?
 
-In recorded test sessions (Claude Code, November 30, 2026), Opus 5.5 and Sonnet 5.5 ran 180 jobs against no plugin, Chisle, ponytail and caveman. Automatic checks graded each job, and blind reader sessions tested what stayed clear.
+In recorded test sessions (Claude Code, November 30, 2026), Opus 5.5 and Sonnet 5.5 ran 180 jobs against no plugin, Chisle, ponytail and caveman. Automatic checks graded each job, and blind reader sessions tested clarity.
 
-On Opus 5.5, Hush passed 18 of 18 jobs, wrote 199 words (314 to 439 elsewhere) and cut bills ($0.260 against $0.271). It led blind reader tests (100.0% and 94.4%) and linked files in 94% to 100% of answers.
+On Opus 5.5, Hush passed 18 of 18 jobs, wrote 199 words (314 to 439 elsewhere) and cut bills ($0.260 vs $0.271). It led blind reader tests (100.0% and 94.4%) and linked files in 94% to 100% of answers (0% elsewhere).
 
-**Chisle cost less on Opus 5.5 ($0.225), and ponytail passed 18 of 18 at $0.097 on Sonnet 5.5 (Hush: 17 of 18, $0.100). Shorter answers also kept 77.8% to 79.2% of detail items.**
+**Chisle cost less on Opus 5.5 ($0.225), and ponytail passed 18 of 18 at $0.097 on Sonnet 5.5 (Hush: 17 of 18, $0.100). Shorter answers kept 77.8% to 79.2% of detail items.**
 
-Opus 5.5 chart on [Hush 1.13.0](https://github.com/V-Songbird/hush/releases/tag/v1.13.0) (September 28, 2026):
-
-<p align="center"><img src="assets/hero.svg" alt="Words of play-by-play before the answer, one spike per session. Without Hush, 36 sessions average 15.4 words. With Hush, 36 sessions average 1.0 word." width="700"></p>
+<p align="center"><img src="assets/hero.svg" alt="180 Claude Code sessions on Opus 5.5 and Sonnet 5.5. Compares Hush with ponytail, No plugin, Chisle and caveman on file links, clarity, words and cost." width="700"></p>
 
 Results vary between runs. [Hush benchmarks](docs/knowledge/benchmarks.md) holds every batch, method and loss.
 
 ## Good to know
 
-- **Savings come from noisy jobs.** Log and test-output trims lower Opus 5.5 bills below no plugin, while quiet jobs pay a small voice overhead.
-- **Short can skip secondary details.** Ask for depth when needed, and open linked files for full context.
+- **Savings come from noisy jobs.** Log trims lower Opus 5.5 bills, while quiet jobs pay a small voice cost.
+- **Short can skip secondary details.** Ask for depth when needed, or open linked files.
 - **The shape is requested, not forced.** The assistant follows it most times.
 - **It takes the one style slot.** Turn Hush off for another style.
 
