@@ -222,8 +222,8 @@ describe('style-settings hook', () => {
     assert.strictEqual(r.stdout, '');
   });
 
-  for (const entry of ['cli', 'sdk-cli', ' sdk-cli ']) {
-    test(`entrypoint ${JSON.stringify(entry)} (terminal or claude -p) with default settings gets nothing`, () => {
+  for (const entry of ['cli', 'sdk-cli', ' sdk-cli ', 'sdk-ts', 'sdk-py', 'claude-vscode', 'local-agent', 'claude-code-github-action', 'remote', 'ssh-remote']) {
+    test(`entrypoint ${JSON.stringify(entry)} (non-desktop host) with default settings gets nothing`, () => {
       const r = run([], { config: freshConfig(), env: { CLAUDE_CODE_ENTRYPOINT: entry } });
       assert.strictEqual(r.status, 0);
       assert.strictEqual(r.stdout, '');
@@ -238,7 +238,7 @@ describe('style-settings hook', () => {
     assert.ok(!text.includes(APP_HEADER));
   });
 
-  for (const entry of ['claude-desktop', 'sdk-ts', '']) {
+  for (const entry of ['claude-desktop', 'claude-coworker', '']) {
     test(`entrypoint ${JSON.stringify(entry)} gets the voice's app part, whole`, () => {
       const r = run([], { config: freshConfig(), env: { CLAUDE_CODE_ENTRYPOINT: entry } });
       const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext;

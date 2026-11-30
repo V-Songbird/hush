@@ -2025,6 +2025,23 @@ describe('unit + e2e: reads OF sidecar files are capped, never re-sidecared', ()
     } finally { fs.rmSync(f, { force: true }); }
   });
 
+  test('e2e: a FULL Read of a <=250-line sidecar keeps same-shape lines whole without template collapse', () => {
+    const f = path.join(sideDir, 'test-midside.txt');
+    const mid = Array.from({ length: 80 }, (_, i) => `src/f${i}.js:12: const rows = await db.query(sql, [${i}]);`).join(NL);
+    assert.ok(mid.length >= 4000);
+    fs.mkdirSync(sideDir, { recursive: true });
+    fs.writeFileSync(f, mid);
+    try {
+      const r = runHook('compress-tool-output.js', {
+        tool_name: 'Read',
+        session_id: readSession,
+        tool_input: { file_path: f },
+        tool_response: { type: 'text', file: { filePath: f, content: mid, numLines: 80, startLine: 1, totalLines: 80 } },
+      }, { HUSH_SIDECAR: '' });
+      assert.strictEqual(hookOutput(r), null, 'bounded sidecar passes whole without template collapse');
+    } finally { fs.rmSync(f, { force: true }); }
+  });
+
   const slice = (n) => Array.from({ length: n }, (_, i) => (i === 137 ? 'FATAL disk full at item 137' : `10:00:00 INFO worker handled request number ${i} ok`)).join(NL);
   const rangedRead = (file_path, content, session_id = rangeSession) => runHook('compress-tool-output.js', {
     tool_name: 'Read',
@@ -3104,6 +3121,19 @@ describe('grep match-list compression', () => {
       hookOutput(runHook('compress-tool-output.js', { ...base, tool_input: { pattern: 'v' }, tool_response: { ...base.tool_response, content: 'a.js:1: tiny' } })),
       null,
       'small result'
+    );
+    // Many files with <=3 matches plus 6 extra matches in one file cross 4,000
+    // chars yet save <600 chars after the marker; passing whole avoids an extra
+    // sidecar Read round-trip.
+    const lowYield = [
+      ...Array.from({ length: 42 }, (_, i) => `src/f${i}.js:1: const query_${i} = db.query(${'x'.repeat(55)});`),
+      ...Array.from({ length: 9 }, (_, i) => `src/main.js:${i + 1}: const q${i} = db.query(${'x'.repeat(35)});`),
+    ].join('\n');
+    assert.ok(lowYield.length >= 4000);
+    assert.strictEqual(
+      hookOutput(runHook('compress-tool-output.js', { ...base, tool_input: { pattern: 'query' }, tool_response: { ...base.tool_response, content: lowYield, numLines: 51, totalLines: 51 } })),
+      null,
+      'low-yield grep passes whole'
     );
     for (const v of OFF_VALUES) {
       assert.strictEqual(
