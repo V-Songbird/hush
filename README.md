@@ -67,7 +67,7 @@ To get a new version, follow [Update](docs/knowledge/install.md#update).
 
 ## How to use it
 
-- **Do nothing.** Hush works on its own from the next session.
+- **Do nothing.** Hush works from the next session.
 - **`/hush:config`** picks how much you read, from `minimal` to `explainer`.
 - **`/hush:config only the result and the next step`** sets it in your own words.
 - **Say "explain this in depth"** for one long answer when you need it.
