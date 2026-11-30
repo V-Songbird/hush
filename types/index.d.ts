@@ -36,6 +36,8 @@ declare module 'claude-code' {
       live: Shaped<LiveState>
       /** The heads of the folds the person opened. */
       open: Shaped<string[]>
+      /** Cached UI language for this session ('es', 'en', or '' before session start). */
+      lang: Shaped<'' | 'es' | 'en'>
     }
   }
 }

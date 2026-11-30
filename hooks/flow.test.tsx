@@ -47,7 +47,7 @@ const kit = ($: Engine, on: On, saved: Record<string, unknown> = {}) => {
   on('session.append', (_, e, next) => next(e))
   on('turn.start', (_, e) => ({ turnId: e.turnId }) as never)
   on('turn.complete', () => ({ text: '' }))
-  on('ui.render', ($, e) => $.ui.resolve(e).Text({ children: `engine: ${e.props.text}` }))
+  on('ui.render', { component: 'AssistantMessage' }, ($, e) => $.ui.resolve(e).Text({ children: `engine: ${e.props.text}` }))
 
   return {
     store,

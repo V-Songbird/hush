@@ -95,7 +95,8 @@ export function withHeads(loose: string, heads: string[]): string {
   const digits = Array.from(loose.length === SIZE ? loose : NO_HEADS, digit => DIGITS.indexOf(digit))
 
   for (const spot of heads.flatMap(spotsOf)) {
-    digits[Math.floor(spot / 6)] |= 1 << spot % 6
+    const idx = Math.floor(spot / 6)
+    digits[idx] = (digits[idx] ?? 0) | (1 << (spot % 6))
   }
 
   return digits.map(digit => DIGITS[digit]).join('')
