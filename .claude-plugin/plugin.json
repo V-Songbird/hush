@@ -1,6 +1,6 @@
 {
   "name": "hush",
-  "version": "2.11.0",
+  "version": "2.12.0",
   "description": "Result-first answers in the shape you choose for Claude Code: folds intermediate steps in Desktop, trims noisy logs and passing tests without losing errors, links files with line numbers, and adapts via /hush:config.",
   "license": "MIT",
   "author": {
