@@ -17,11 +17,11 @@
 
 ## What does it do?
 
-Hush is an add-on for Claude Code, the AI assistant that writes code for you. It folds progress chatter, trims noisy logs without losing errors, and delivers every answer in the shape you choose.
+Hush is an add-on for Claude Code, the AI assistant that writes code for you. It folds progress chatter in the desktop app, trims noisy logs without losing errors, and delivers every answer in the shape you choose.
 
-Generic terse prompts drop context, skip file links and break under project `CLAUDE.md` rules. Hush trims passing test chatter on the wire while keeping every error intact.
+Generic terse prompts drop context, skip file links and break under project `CLAUDE.md` rules.
 
-In the desktop app, progress notes fold into one line. Each final answer opens with the bold outcome, links files and lines, keeps blockers visible, and ends with `Next:`.
+Each final answer opens with the bold outcome, links files and lines, keeps blockers visible, and ends with `Next:`.
 
 <p align="center"><img src="assets/mascot.svg" alt="Ember types under three progress messages and a log. Hush folds the messages into one line, a card offers the shape of the answer, and Ember answers calmly." width="700"></p>
 
@@ -58,10 +58,21 @@ To get a new version, follow [Update](docs/knowledge/install.md#update).
 - **Do nothing.** Hush works from the next session.
 - **`/hush:config`** picks how much you read, from `minimal` to `explainer`.
 - **`/hush:config only the result and the next step`** sets it in your own words.
-- **Say "explain this in depth"** for one long answer when you need it.
+- **Say "explain this in depth"** for one long answer.
 - **Send `hush off`** to pause it for this session, and `hush on` to bring it back.
 
 Most people never change a setting. No setting removes a blocker, a pending approval, an unverified claim or anything left unchecked. [Hush settings](docs/knowledge/settings.md) lists all of them.
+
+**Recommended for the desktop app:** this request hides notes Hush cannot fold, in every project. **You cannot open them later.** [Limits and undo](docs/knowledge/settings.md#hide-the-notes-hush-cannot-fold).
+
+```text
+In my user settings file, ~/.claude/settings.json, set
+CLAUDE_CODE_THINKING_DISPLAY_UPDATES to "0" inside "env".
+Create the file or "env" if it is missing, and keep everything else.
+Show me only this change and wait for my yes before you save it.
+Do not print other values from the file.
+Then tell me how to undo it and to start a new session.
+```
 
 <details>
 <summary>See three `/hush:config` presets (`minimal`, `standard`, `explainer`)</summary>

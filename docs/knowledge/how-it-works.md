@@ -220,18 +220,29 @@ An output style never reaches a subagent, which is a helper session the assistan
 
 Hush also ships an optional mod. A mod is code that Claude Code loads to draw in its interface. Every hook above runs as before without it.
 
-The mod works in the Claude desktop app only. While a reply runs, every progress text but the newest folds into one line: "Show N progress messages". Once the final message arrives, the newest joins them, and only the final stays drawn. One press shows them in place.
+The mod works in the Claude desktop app only. It keeps Hush messages drawn and folds the assistant's other texts into lines: "Show N progress messages". While the assistant works, the newest text stays drawn too. It folds when a Hush message arrives. One press shows the folded texts in place.
 
-The line counts failed results and texts that carry a warning. Its words follow Claude Code's `language` setting, Spanish or English.
+The mod tells a Hush message by its shape, not its place. The message opens with a bold result in a block of its own, or ends on a bold "Next:" line in any language. Every message setting keeps the bold result. A progress text in either shape stays drawn too.
 
-A turn can end on a status line, such as "the suite runs in the background". When a task notification, a scheduled task, the report of one of the session's subagents or a Stop hook's re-prompt, such as `/goal`'s, then continues the work, that line folds too. It joins the same fold once the continuing turn ends. A notification or subagent report that arrives while the turn still runs does not stop the fold either. A turn you open yourself, or a message from another session, never folds the answer before it.
+Work can go on after a Hush message. A hook, a notification, a scheduled task, a subagent or another session can start it. Each new text that is not a Hush message folds, and every Hush message stays. Each Hush message, each prompt you send while the assistant works and each compaction starts a new line.
+
+The line counts tool errors, such as a command that fails or is denied. A tool error does not mean the work failed. What a folded text says adds no mark. Its words follow Claude Code's `language` setting, Spanish or English.
 
 Some texts stay drawn:
 
-- A text whose first words appear elsewhere in the session, a subagent's included.
-- Every text after a prompt you queued during the turn.
-- Every text before a compaction.
+- The last text between two of your turns, when none of them is a Hush message. It may be the answer, as when you pause the voice. If a prompt or message reached the running turn, the texts that may answer it stay too.
+- A text whose first words match a subagent's, or match a text kept for the reason above.
+- The texts of a fold with no text of its own to draw the line, because all its first words repeat.
+- The last text before you reopen a session or reload the mod, if it was still drawn.
 
-Each session keeps its folds when you reopen it, for the eight newest sessions. Every other reply and every other surface, the terminal included, is left to the app whole.
+The app draws these rows itself, so no mod can fold them:
+
+- Its tool call headers, such as "Ran 5 commands".
+- Its hook and notification rows.
+- The [progress updates](https://platform.claude.com/docs/en/build-with-claude/thinking#progress-updates) that Claude Code stores with Claude's thinking, when the app gives them a row. They look like the notes the mod folds, so some notes fold and others stay. You can [hide the ones that stay](settings.md#hide-the-notes-hush-cannot-fold).
+
+This comes from reading the code of Claude Desktop 6.28899. A screenshot from December 1, 2026 showed tool call headers and progress updates unfolded beside the mod's lines. It showed no hook or notification rows.
+
+Each session keeps its folds when you reopen it, for the 32 sessions that saved folds most recently. `claude -p` and Agent SDK runs save none, so they never take a place. An update that changes how folds are saved starts them over. Every other surface, the terminal included, is left to the app whole.
 
 The mod adds no command, and nothing leaves your machine. Automated mod tests and light and dark preview checks verify its folds and contrast. `HUSH_DISABLE=1` turns it off.

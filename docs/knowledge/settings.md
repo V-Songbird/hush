@@ -1,6 +1,6 @@
 ---
 type: knowledge
-summary: "Every switch a Hush user can set: the session-control environment variables, HUSH_WRAP, the output style line and the /hush:config message settings with their presets; read before adding, renaming or documenting a setting."
+summary: "Every switch a Hush user can set: the session-control environment variables, HUSH_WRAP, the output style line, the Claude Code variable that hides notes the mod cannot fold, and the /hush:config message settings with their presets; read before adding, renaming or documenting a setting."
 related_files:
   - README.md
   - commands/config.md
@@ -18,6 +18,7 @@ This page lists everything you can set in Hush. Most people never change a setti
 - [Session controls](#session-controls)
 - [`HUSH_WRAP=1`](#hush_wrap1)
 - [The output style line](#the-output-style-line)
+- [Hide the notes Hush cannot fold](#hide-the-notes-hush-cannot-fold)
 - [Message settings](#message-settings)
 
 ## Pause the voice in one session
@@ -135,6 +136,44 @@ Installing Hush does not write Claude Code's Output style setting, and the voice
   "outputStyle": "hush:Hush"
 }
 ```
+
+## Hide the notes Hush cannot fold
+
+In the Claude desktop app, some progress notes are not ordinary messages. Claude Code stores them with Claude's thinking, and [the desktop mod](how-it-works.md#the-desktop-mod) does not fold them. A Claude Code environment variable, a named value it reads, can hide them. Hush never sets this variable.
+
+Before you turn the notes off:
+
+- **You cannot open hidden notes later.** Their text never reaches the session. Turning them back on brings back new notes only.
+- **You see less progress while the assistant works.** Claude's API still bills the notes it writes.
+- **It covers more than the desktop app.** In `~/.claude/settings.json` it reaches every project and the terminal. Only the desktop app was tested.
+- **It can stop working after an update.** On December 1, 2026, four pages of Claude Code's documentation did not mention it: environment variables, settings reference, changelog and model configuration.
+- **It hides only these notes.** Tool call headers stay, and so do the gaps that folded messages leave.
+
+To let the assistant make the change, send the request in the README, under [How to use it](../../README.md#how-to-use-it). To make the change yourself:
+
+1. Open `~/.claude/settings.json`. On Windows, `~` is your user folder, `%USERPROFILE%`. If the file is missing, create it.
+2. Add the variable inside `env`, and keep every other line. If the file is new or empty, use this whole block:
+
+   ```json
+   {
+     "env": {
+       "CLAUDE_CODE_THINKING_DISPLAY_UPDATES": "0"
+     }
+   }
+   ```
+
+3. Save the file, then start a new session.
+
+It worked if no loose notes appear between the tool call headers. Some sessions have none without the variable. The assistant's other messages still fold into "Show N progress messages".
+
+To undo it, remove the `CLAUDE_CODE_THINKING_DISPLAY_UPDATES` line, save the file and start a new session. If it was the last line inside `env`, also remove the comma at the end of the line before it.
+
+One comparison tested this on December 1, 2026, in the Claude desktop app, with Claude Code 2.1.330 and Claude Opus 5.5. Two sessions, one for each setup, got the same read-only job:
+
+- **Without the variable:** all 8 thinking blocks were marked `updates`, and one held a visible note.
+- **With `"0"`:** all 9 were marked `omitted`, and none held a note. A screenshot of the finished work showed no loose notes before the final message.
+
+With one visible note in one session, the mark is the stronger evidence. Neither session had a compaction or a subagent.
 
 ## Message settings
 

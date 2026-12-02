@@ -22,13 +22,13 @@ const result = (id: string, isError = false): Row => ({ type: 'user', content: [
 const work = (id: string) => [call(id), result(id)]
 
 // A fold and a session record in the stored shape.
-const KEY = 'folds-4:'
-const savedFold = (head: string, more: string[] = []) => ({ head, final: `Final of ${head}`, texts: [head, ...more], risky: [], errors: 0 })
-const savedFolds = (folds: ReturnType<typeof savedFold>[]) => ({ folds, loose: withHeads(NO_HEADS, folds.map(fold => fold.final)) })
+const KEY = 'folds-5:'
+const savedFold = (head: string, more: string[] = []) => ({ texts: [head, ...more], errors: 0 })
+const savedFolds = (folds: ReturnType<typeof savedFold>[]) => ({ folds, loose: withHeads(NO_HEADS, ['Kept.']) })
 
 const kit = ($: Engine, on: On, saved: Record<string, unknown> = {}) => {
   const store = new Map(Object.entries(saved))
-  const env = { session: 's1', disable: undefined as string | undefined }
+  const env = { session: 's1', disable: undefined as string | undefined, entrypoint: 'claude-desktop' as string | undefined }
   let n = 0
 
   on('session.id', () => ({ value: env.session }))
@@ -42,7 +42,7 @@ const kit = ($: Engine, on: On, saved: Record<string, unknown> = {}) => {
     return { value: undefined }
   })
   on('store.keys', () => ({ value: [...store.keys()] }))
-  on('env.get', (_, e) => ({ value: e.name === 'HUSH_DISABLE' ? env.disable : undefined }))
+  on('env.get', (_, e) => ({ value: e.name === 'HUSH_DISABLE' ? env.disable : e.name === 'CLAUDE_CODE_ENTRYPOINT' ? env.entrypoint : undefined }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.append', (_, e, next) => next(e))
   on('turn.start', (_, e) => ({ turnId: e.turnId }) as never)
@@ -88,10 +88,44 @@ test('a progress text repeated in a later reply never leaves an earlier text hid
   await k.turn([say('Checking the tests.'), ...work('a'), say('Fixing it.'), ...work('b'), say('**Final A**')])
   await k.turn([say('Let me look.'), ...work('c'), say('Checking the tests.'), ...work('d'), say('**Final B**')])
 
-  expect(await k.draw('Fixing it.')).toBe('whole')
-  expect(await k.draw('Checking the tests.')).toBe('whole')
-  expect(await k.draw('Let me look.')).toBe('Show 1 progress message')
+  // The repeated text draws no line; the next one of its first fold does. It hides under both.
+  expect(await k.draw('Fixing it.')).toBe('Show 2 progress messages')
+  expect(await k.draw('Checking the tests.')).toBe('hidden')
+  expect(await k.draw('Let me look.')).toBe('Show 2 progress messages')
   expect(await k.draw('**Final B**')).toBe('whole')
+})
+
+// The owner's goal, 2026-12-01: in a long exchange, only the person's messages and Hush's stay.
+test('whatever comes before or after a Hush message, only Hush messages stay drawn', async ($, on) => {
+  const k = kit($, on)
+  const hush = (what: string) => `**${what}**\n\n---\n\nWhy it holds.\n\n---\n\n**Next:** open it.`
+  const note: Row = { type: 'attachment', name: 'hook_additional_context', door: 'hook-context', origin: 'hook', content: [{ type: 'text', text: '<system-reminder>\nStop hook additional context: 12 lines changed\n</system-reminder>' }] }
+  const reprompt: Row = { type: 'user', isMeta: true, door: 'note', origin: 'engine', content: [{ type: 'text', text: 'Stop hook feedback:\n[goal]: not yet' }] }
+  await k.turn([asks(), say('Looking.'), ...work('a'), say(hush('Batch one is in.')), note, say('Noted, nothing to change.'), reprompt, say('Going on.'), ...work('b'), say(hush('Batch two is in.'))])
+  await k.turn([notifies(), say('The run ended.'), ...work('c')])
+  await k.turn([handsBack('stranger', 'prompt'), say('Reading its message.'), ...work('d'), say(hush('Batch three is in.'))])
+  await k.turn([notifies('scheduled-trigger'), say('Still waiting.')])
+
+  for (const what of ['Batch one is in.', 'Batch two is in.', 'Batch three is in.']) expect(await k.draw(hush(what))).toBe('whole')
+  expect(await k.draw('Looking.')).toBe('Show 1 progress message')
+  expect(await k.draw('Noted, nothing to change.')).toBe('Show 2 progress messages')
+  expect(await k.draw('Going on.')).toBe('hidden')
+  expect(await k.draw('The run ended.')).toBe('Show 2 progress messages')
+  expect(await k.draw('Reading its message.')).toBe('hidden')
+  expect(await k.draw('Still waiting.')).toBe('Show 1 progress message')
+})
+
+test('while Claude works after a Hush message, only the newest text shows beside it', async ($, on) => {
+  const k = kit($, on)
+  await k.turn([asks(), say('Looking.'), ...work('a'), say('**Batch one is in.**')])
+  await k.turn([notifies(), say('The run ended.'), ...work('b'), say('Reading the log.'), ...work('c')], async () => {
+    expect(await k.draw('**Batch one is in.**')).toBe('whole')
+    expect(await k.draw('The run ended.')).toBe('Show 1 progress message')
+    expect(await k.draw('Reading the log.')).toBe('whole')
+  })
+
+  expect(await k.draw('The run ended.')).toBe('Show 2 progress messages')
+  expect(await k.draw('Reading the log.')).toBe('hidden')
 })
 
 // The same result line written before and after a tool call.
@@ -116,13 +150,13 @@ test('a later text equal to an older progress text is drawn whole, and only that
   expect(await k.draw('Starting over.')).toBe('whole')
 })
 
-test('a fold whose first text is written again elsewhere draws every text whole', async ($, on) => {
+test('a fold whose first text is kept elsewhere draws its line on the next one', async ($, on) => {
   const k = kit($, on)
   await k.turn([say('Looking.'), ...work('a'), say('Then this.'), ...work('b'), say('Final A.')])
   await k.turn([say('Looking.'), ...work('c')])
 
   expect(await k.draw('Looking.')).toBe('whole')
-  expect(await k.draw('Then this.')).toBe('whole')
+  expect(await k.draw('Then this.')).toBe('Show 1 progress message')
 })
 
 // A prompt queued while Claude works is answered inside the same turn.
@@ -350,8 +384,8 @@ test('while the reply runs, every text but the newest folds', async ($, on) => {
     expect(await k.draw('Reading.')).toBe('hidden')
     expect(await k.draw('Checking.')).toBe('whole')
   })
-  // It ended on a tool call, with no final message: nothing folds.
-  expect(await k.draw('Looking.')).toBe('whole')
+  // It ended on a tool call, with no Hush message: its last text stays.
+  expect(await k.draw('Looking.')).toBe('Show 2 progress messages')
   expect(await k.draw('Checking.')).toBe('whole')
 })
 
@@ -363,8 +397,8 @@ test('while a continuing turn runs, its fold takes in the reply before it', asyn
     expect(await k.draw('Waiting.')).toBe('hidden')
     expect(await k.draw('Checking.')).toBe('whole')
   })
-  expect(await k.draw('Looking.')).toBe('Show 1 progress message')
-  expect(await k.draw('Waiting.')).toBe('whole')
+  expect(await k.draw('Looking.')).toBe('Show 2 progress messages')
+  expect(await k.draw('Checking.')).toBe('whole')
 })
 
 test('while the reply runs after a queued prompt, nothing folds', async ($, on) => {
@@ -456,6 +490,24 @@ test('the store keeps the newest sessions’ folds and leaves other keys alone',
   expect(k.store.has('cards-1:s0')).toBe(true)
 })
 
+// On 2026-12-01, five of the eight saved sessions were `claude -p` runs.
+test('a headless run saves nothing, so it never pushes out a desktop session’s folds', async ($, on) => {
+  const saved: Record<string, unknown> = {}
+  for (let i = 0; i < SESSIONS_KEPT; i++) saved[`${KEY}old${i}`] = savedFolds([])
+  const k = kit($, on, saved)
+
+  for (const entrypoint of ['sdk-cli', 'sdk-ts', 'sdk-py']) {
+    k.env.entrypoint = entrypoint
+    await k.turn([asks(), say(`Looking, ${entrypoint}.`), ...work('a'), say('**Done.**')])
+    expect([...k.store.keys()]).toEqual(Object.keys(saved))
+  }
+
+  // An entrypoint it does not know saves, as the desktop's does.
+  k.env.entrypoint = undefined
+  await k.turn([asks(), say('Looking.'), ...work('b'), say('**Done.**')])
+  expect([...k.store.keys()].at(-1)).toBe(`${KEY}s1`)
+})
+
 // A session already at the cap, saved, then one more reply: the cap holds, and the dropped fold's
 // texts stay drawn whole, so a text it shared with the new fold does not start hiding.
 test('a session keeps its newest folds; a dropped fold’s texts stay whole', async ($, on) => {
@@ -487,13 +539,13 @@ test('a subagent’s text keeps the same words in a main fold drawn whole, and s
   expect(await k.draw('Sub progress.')).toBe('whole')
 })
 
-test('a compaction closes the reply; the texts before it are drawn whole', async ($, on) => {
+test('a compaction ends a fold; the texts after it fold under a line of their own', async ($, on) => {
   const k = kit($, on)
   const compaction: Row = { type: 'user', isMeta: true, door: 'compaction', content: [{ type: 'text', text: 'Summary of the conversation so far.' }] }
   await k.turn([say('Before.'), ...work('a'), say('Also before.'), compaction, say('After.'), ...work('b'), say('Final.')])
 
-  expect(await k.draw('Before.')).toBe('whole')
-  expect(await k.draw('Also before.')).toBe('whole')
+  expect(await k.draw('Before.')).toBe('Show 2 progress messages')
+  expect(await k.draw('Also before.')).toBe('hidden')
   expect(await k.draw('After.')).toBe('Show 1 progress message')
 })
 
@@ -527,19 +579,18 @@ test('a compaction after a queued prompt still keeps the first answer out of the
   expect(await k.draw('The answer is 42.')).toBe('whole')
 })
 
-test('a text written twice in one reply is drawn whole and counted nowhere', async ($, on) => {
+test('a text written twice in one reply hides both times, under a line another text draws', async ($, on) => {
   const k = kit($, on)
   await k.turn([say('Checking.'), ...work('a'), say('Checking.'), ...work('b'), say('Other.'), ...work('c'), say('Final.')])
 
-  expect(await k.draw('Checking.')).toBe('whole')
-  expect(await k.draw('Other.')).toBe('Show 1 progress message')
+  expect(await k.draw('Checking.')).toBe('hidden')
+  expect(await k.draw('Other.')).toBe('Show 3 progress messages')
 })
 
-test('the line warns only about the texts it hides', async ($, on) => {
+test('the line never warns about the words of the texts it hides', async ($, on) => {
   const k = kit($, on)
-  await k.turn([say('Looking.'), ...work('a'), say('The build failed once.'), ...work('b'), say('Final A.')])
-  await k.turn([say('The build failed once.')])
+  await k.turn([say('Looking.'), ...work('a'), say('The build failed once.'), ...work('b'), say('**Final A.**')])
 
-  expect(await k.draw('Looking.')).toBe('Show 1 progress message')
+  expect(await k.draw('Looking.')).toBe('Show 2 progress messages')
   expect(await k.whole('Looking.')).not.toContain('warning')
 })

@@ -57,11 +57,12 @@ const SPANISH = () => ({ value: { language: 'Español' } })
 
 // A fold an earlier reply stored, found again at session start, and its first row drawn on
 // the desktop: the folded line it gets.
-const FOLD = { head: 'Now I check the store.', final: 'Done.', texts: ['Now I check the store.'], risky: ['Now I check the store.'], errors: 1 }
+// A record saved before the warnings were removed keeps its `risky` list; the line ignores it.
+const FOLD = { texts: ['Now I check the store.'], risky: ['Now I check the store.'], errors: 1 }
 const foldedLine = async ($: Engine, on: On) => {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: 's1' }))
-  on('store.get', (_, e) => ({ value: e.key === 'folds-4:s1' ? { folds: [FOLD], loose: withHeads(NO_HEADS, ['Done.']) } : undefined }))
+  on('store.get', (_, e) => ({ value: e.key === 'folds-5:s1' ? { folds: [FOLD], loose: withHeads(NO_HEADS, ['Done.']) } : undefined }))
   on('ui.render', { component: 'AssistantMessage' }, ($, e) => $.ui.resolve(e).Text({ children: `engine: ${e.props.text}` }))
   await $.session.start({ surface: 'desktop', isInteractive: true, cwd: '/work' } as never)
   const ui = await $.ui.mount({ plugin: 'hush', component: 'AssistantMessage', surface: 'desktop', props: { text: 'Now I check the store.', isFirstOfReply: true } } as never)
@@ -76,16 +77,16 @@ test('the folded line speaks Spanish in a Spanish session', async ($, on) => {
   const line = await foldedLine($, on)
 
   expect(line).toContain('Ver 1 mensaje de avance')
-  expect(line).toContain('1 falló')
-  expect(line).toContain('1 aviso')
+  expect(line).toContain('1 error de herramienta')
+  expect(line).not.toContain('aviso')
 })
 
 test('the folded line speaks English when no language is set', async ($, on) => {
   const line = await foldedLine($, on)
 
   expect(line).toContain('Show 1 progress message')
-  expect(line).toContain('1 failed')
-  expect(line).toContain('1 warning')
+  expect(line).toContain('1 tool error')
+  expect(line).not.toContain('warning')
 })
 
 test('the language setting names Spanish in its own words, in English or as a tag; both catalogs have the same keys', () => {
@@ -100,10 +101,7 @@ test('the language setting names Spanish in its own words, in English or as a ta
 
 test('pressing the toggle opens and closes both head and member rows while keeping a stable Button key', async ($, on) => {
   const twoFold = {
-    head: 'Now I check the store.',
-    final: 'Done.',
     texts: ['Now I check the store.', 'Next step here.'],
-    risky: ['Now I check the store.'],
     errors: 1,
   }
   let reads = 0

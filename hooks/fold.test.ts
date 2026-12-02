@@ -1,119 +1,203 @@
 import { expect, test } from 'claude-code/testing'
 
-import { NO_HEADS, fitted, foldOf, hasHead, isReprompt, kept, labelOf, looseOf, placeOf, textOf, withHeads } from './fold'
-import type { Fold, Item } from './fold'
+import { NO_HEADS, endTurn, fitted, foldsOf, gather, hasHead, isHushMessage, joined, kept, labelOf, newExchange, placeOf, withHeads } from './fold'
+import type { Exchange, Fold, Folds, Row } from './fold'
 import { EN, ES } from './register'
 
-const text = (words: string): Item => textOf(words)
-const tool: Item = { kind: 'tool' }
-const loose = (...heads: string[]) => withHeads(NO_HEADS, heads)
+const says = (text: string): Row => ({ type: 'assistant', door: 'response', from: 'model', blocks: [{ type: 'text', text }] })
+const FAILS: Row = { type: 'user', door: 'tool-result', from: 'tool', blocks: [{ type: 'tool_result', is_error: true }] }
+const asks: Row = { type: 'user', door: 'prompt', from: 'composer', blocks: [{ type: 'text', text: 'Go.' }] }
+const queues: Row = { type: 'attachment', name: 'queued_command', door: 'delivery', from: 'composer', blocks: [{ type: 'text', text: 'And this?' }] }
+const compacts: Row = { type: 'system', door: 'compaction', from: 'engine', blocks: [] }
+const HUSH = '**All tests pass.**\n\n---\n\nThe check compared text.\n\n---\n\n**Next:** open the file.'
 
-test('fold: the work before the final folds; the final stays out', () => {
-  const fold = foldOf({ items: [text('Reading the config.'), tool, tool, text('**Done.**')], errors: 1 })
+const run = (rows: (Row | string)[], from = newExchange()) => rows.reduce<Exchange>((exchange, row) => gather(exchange, typeof row === 'string' ? says(row) : row).exchange, from)
+const textsOf = (exchange: Exchange, isWorking = false) => foldsOf(exchange, isWorking).folds.map(fold => fold.texts)
+const fold = (texts: string[], errors = 0): Fold => ({ texts, errors })
 
-  expect(fold).toEqual({ head: 'Reading the config.', final: '**Done.**', texts: ['Reading the config.'], risky: [], errors: 1 })
-  expect(labelOf(fold!, fold!.texts, EN.fold)).toEqual({ text: 'Show 1 progress message', errors: '1 failed' })
-  expect(labelOf(fold!, fold!.texts, EN.fold, true).text).toBe('Hide 1 progress message')
+// Every value of every `/hush:config` setting keeps a bold result as its own block.
+test('shape: a Hush message is told whatever the message settings', () => {
+  for (const text of [
+    HUSH,
+    '**All tests pass.**',
+    '**All tests pass.**\n\nThe check compared text.\n\nNext: open the file.',
+    '**Two of three pass.** \n\n**Next:** open the file.\n\n---\n\nThe body.',
+    '✅ **All tests pass.**\n\n💡 The check compared text.\n\n👉 **Next:** open the file.',
+    '⚠️ **Blocked.**\n\nWhy.',
+    '**`auth.js` is fixed. See [the page](https://example.com).**\r\n\r\nThe check compared text.',
+    '**Result**.\n\n**Cause**\nThe check compared text.\n\n**Next step**\nOpen the file.',
+    '\n**Listo.**\n\nCuerpo.',
+  ]) expect(isHushMessage(text)).toBe(true)
 })
 
-// The line follows the conversation's language setting, not the texts it hides (owner, 2026-11-03).
+// Seen in real sessions: a message that lost its result line but still asked the person to act.
+test('shape: a message that only kept its “Next:” line is a Hush message, in any language', () => {
+  for (const next of ['**Siguiente paso:** avísame.', '**Next**: open it.', '**次のステップ：** 開く。', '👉 **Next:** open it.']) {
+    expect(isHushMessage(`La revisión pasó.\n\n${next}`)).toBe(true)
+  }
+})
+
+test('shape: progress is not, with a bold title over its text, a bold lead, a list or a rule', () => {
+  for (const text of [
+    'Checking the tests.',
+    '**Fix the cache key**\nThis session changes one line.',
+    '**Note:** the suite still runs.',
+    '**Two** files are left.',
+    'Reading:\n\n- **Cause:** text.\n- **Fix:** a number.',
+    'Before.\n\n---\n\nAfter.',
+    'It ends on a lead.\n\n**Cause:** text.\n\nMore.',
+  ]) expect(isHushMessage(text)).toBe(false)
+})
+
+test('fold: everything but the Hush messages folds, on both sides of each', () => {
+  const exchange = run([asks, 'One.', FAILS, 'Two.', HUSH, 'A note.', '**Second.**\n\nBody.', 'After.'])
+
+  expect(foldsOf(exchange, false)).toEqual({ folds: [fold(['One.', 'Two.'], 1), fold(['A note.']), fold(['After.'])], shown: [] })
+  expect(foldsOf(exchange, true)).toEqual({ folds: [fold(['One.', 'Two.'], 1), fold(['A note.'])], shown: ['After.'] })
+})
+
+test('fold: an exchange with no Hush message keeps its last text', () => {
+  expect(foldsOf(run([asks, 'One.', 'Two.', 'The answer.']), false)).toEqual({ folds: [fold(['One.', 'Two.'])], shown: ['The answer.'] })
+  expect(foldsOf(run([asks, 'The answer.']), false)).toEqual({ folds: [], shown: ['The answer.'] })
+})
+
+test('fold: a prompt queued into the turn keeps what may answer it, until a Hush message comes', () => {
+  const plain = run([asks, 'One.', 'First answer.', queues, 'Second answer.', 'Third.'])
+
+  expect(foldsOf(plain, false)).toEqual({ folds: [fold(['One.'])], shown: ['First answer.', 'Second answer.', 'Third.'] })
+  expect(textsOf(run([HUSH], plain))).toEqual([['One.', 'First answer.'], ['Second answer.', 'Third.']])
+})
+
+test('fold: while Claude works with the voice on, a queued prompt leaves only the newest text drawn', () => {
+  const voiced = run([asks, 'One.', queues, 'Two.', 'Three.'], endTurn(run([asks, HUSH])))
+
+  expect(voiced.wasVoiced).toBe(true)
+  expect(foldsOf(voiced, true)).toEqual({ folds: [fold(['One.']), fold(['Two.'])], shown: ['Three.'] })
+  expect(foldsOf(voiced, false).shown).toEqual(['One.', 'Two.', 'Three.'])
+})
+
+test('fold: a compaction splits a fold, so the rows the app may drop never hold the line of later ones', () => {
+  expect(textsOf(run([asks, 'One.', 'Two.', compacts, 'Three.', HUSH]))).toEqual([['One.', 'Two.'], ['Three.']])
+})
+
+test('exchange: only a turn the person opens starts a new one', () => {
+  const before = endTurn(run([asks, 'One.', HUSH]))
+  const opens = (row: Row) => gather(run([row], before), says('More.')).isNew
+  const from = (sender: string, more: Partial<Row> = {}): Row => ({ type: 'user', door: 'prompt', from: sender, isMeta: true, blocks: [{ type: 'text', text: 'x' }], ...more })
+
+  for (const row of [asks, from('bridge', { isMeta: false }), from('unclassified', { door: 'command', isMeta: false })]) expect(opens(row)).toBe(true)
+  for (const row of [
+    from('task-notification'),
+    from('scheduled-trigger'),
+    from('peer'),
+    from('peer', { door: 'delivery' }),
+    from('coordinator'),
+    from('plugin'),
+    from('unclassified'),
+    from('engine', { door: 'note', blocks: [{ type: 'text', text: 'Stop hook feedback:\nnot yet' }] }),
+  ]) expect(opens(row)).toBe(false)
+
+  // A row beside the person's prompt does not continue the exchange before it, whichever comes first.
+  expect(gather(run([asks, from('peer')], before), says('More.')).isNew).toBe(true)
+  expect(gather(run([from('task-notification'), asks], before), says('More.')).isNew).toBe(true)
+})
+
 test('label: the line speaks the catalog it is given, whatever language the hidden texts use', () => {
-  const fold = foldOf({ items: [text('Now I check the store.'), tool, text('That is it.'), tool, text('**Done.**')], errors: 2 })!
+  const texts = ['Now I check the store.', 'That is it.']
 
-  expect(labelOf(fold, fold.texts, ES.fold)).toEqual({ text: 'Ver 2 mensajes de avance', errors: '2 fallaron' })
-  expect(labelOf(fold, fold.texts, ES.fold, true).text).toBe('Ocultar 2 mensajes de avance')
-  expect(labelOf({ ...fold, errors: 1, risky: ['That is it.'] }, fold.texts, ES.fold)).toEqual({ text: 'Ver 2 mensajes de avance', errors: '1 falló', warnings: '1 aviso' })
-  expect(labelOf(fold, fold.texts, EN.fold).text).toBe('Show 2 progress messages')
+  expect(labelOf(fold(texts, 2), texts, ES.fold)).toEqual({ text: 'Ver 2 mensajes de avance', errors: '2 errores de herramientas' })
+  expect(labelOf(fold(texts, 2), texts, ES.fold, true).text).toBe('Ocultar 2 mensajes de avance')
+  expect(labelOf(fold(texts, 1), texts, ES.fold)).toEqual({ text: 'Ver 2 mensajes de avance', errors: '1 error de herramienta' })
+  expect(labelOf(fold(texts), texts, EN.fold).text).toBe('Show 2 progress messages')
+  expect(labelOf(fold(['One.'], 1), ['One.'], EN.fold)).toEqual({ text: 'Show 1 progress message', errors: '1 tool error' })
+  expect(labelOf(fold(texts, 2), texts, EN.fold).errors).toBe('2 tool errors')
+  expect(labelOf(fold(['One.']), ['One.'], EN.fold, true).text).toBe('Hide 1 progress message')
 })
 
-test('fold: a reply that ends on a tool call has no final message, so nothing folds; all its texts stay loose', () => {
-  const stored = { items: [tool, text('Checking.'), tool], errors: 0 }
+// The owner removed the warnings on 2026-12-01: a word like "failed" in a progress text read as
+// a failure of the work. Only a tool result that came back as an error counts.
+test('label: a folded text naming a failure adds no mark; a failed tool result does', () => {
+  const said = foldsOf(run([asks, 'The server failed with a 500.', 'Retrying.', HUSH]), false).folds[0]!
+  const ran = foldsOf(run([asks, 'Running.', FAILS, 'Retrying.', HUSH]), false).folds[0]!
 
-  expect(foldOf(stored)).toBeNull()
-  expect(looseOf(stored, null)).toEqual(['Checking.'])
+  expect(labelOf(said, said.texts, EN.fold)).toEqual({ text: 'Show 2 progress messages' })
+  expect(labelOf(ran, ran.texts, EN.fold)).toEqual({ text: 'Show 2 progress messages', errors: '1 tool error' })
 })
 
-test('fold: a reply that is only its final message, or only tools before it, folds nothing', () => {
-  expect(foldOf({ items: [text('Hi.')], errors: 0 })).toBeNull()
-  expect(foldOf({ items: [tool], errors: 0 })).toBeNull()
-  expect(foldOf({ items: [tool, tool, text('Final.')], errors: 0 })).toBeNull()
+const all = (folds: Fold[], ...loose: string[]): Folds => ({ folds, loose: withHeads(NO_HEADS, loose) })
+
+test('place: the first text draws the line, the others hide, and a loose or shown one stays whole', () => {
+  const a = fold(['Found it.', 'Then this.'])
+
+  expect(placeOf(all([a]), 'Found  it.')).toEqual({ fold: a, place: 'head', hidden: a.texts, lines: ['Found it.'] })
+  expect(placeOf(all([a]), 'Then this.')?.place).toBe('member')
+  expect(placeOf(all([a]), 'Elsewhere.')).toBeUndefined()
+  expect(placeOf(all([a], 'Then this.'), 'Then this.')).toBeUndefined()
+  expect(placeOf(all([a]), 'Then this.', ['Then this.'])).toBeUndefined()
+  expect(placeOf(all([a], 'Then this.'), 'Found it.')?.hidden).toEqual(['Found it.'])
+  // With its first text loose, the next one draws the line.
+  expect(placeOf(all([a], 'Found it.'), 'Then this.')).toEqual({ fold: a, place: 'head', hidden: ['Then this.'], lines: ['Then this.'] })
 })
 
-test('fold: a text that repeats the final’s first words, or another text’s, stays out of the fold and loose', () => {
-  const final = 'All 212 tests pass and the release notes are updated.'
-  const stored = { items: [text('Reading.'), tool, text('Again.'), tool, text('Again.'), tool, text(final), tool, text(final)], errors: 0 }
-  const fold = foldOf(stored)!
-
-  expect(fold.texts).toEqual(['Reading.'])
-  expect(looseOf(stored, fold)).toEqual(['Again.', 'Again.', fold.final, fold.final])
+test('place: a Hush message is never hidden, even by a fold that holds its first words', () => {
+  expect(placeOf(all([fold(['**Done.**', 'Then this.'])]), '**Done.**')).toBeUndefined()
 })
 
-test('place: a row joins by its first words, only when they name one text of one fold', () => {
-  const a = foldOf({ items: [text('Found it.'), tool, text('Then this.'), tool, text('Final.')], errors: 0 })!
-  const all = { folds: [a], loose: loose('Final.') }
+test('place: a text written twice hides under each fold that holds it, and never draws a line', () => {
+  const twice = fold(['Checking.', 'Look.', 'Checking.'])
+  const other = fold(['Checking.', 'Read.'])
 
-  expect(placeOf(all, 'Found  it.')).toEqual({ fold: a, place: 'head', hidden: ['Found it.', 'Then this.'] })
-  expect(placeOf(all, 'Then this.')?.place).toBe('member')
-  expect(placeOf(all, 'Final.')).toBeUndefined()
-  expect(placeOf({ folds: [a], loose: loose('Then this.') }, 'Then this.')).toBeUndefined()
-  expect(placeOf({ folds: [a], loose: loose('Then this.') }, 'Found it.')?.hidden).toEqual(['Found it.'])
-  expect(placeOf({ folds: [a], loose: loose('Found it.') }, 'Then this.')).toBeUndefined()
-  expect(placeOf({ folds: [a, { ...a, final: 'Other.' }], loose: NO_HEADS }, 'Then this.')).toBeUndefined()
+  expect(placeOf(all([twice, other]), 'Checking.')).toEqual({ fold: twice, place: 'member', hidden: twice.texts, lines: ['Look.', 'Read.'] })
+  expect(placeOf(all([twice, other]), 'Look.')?.place).toBe('head')
+  // One of its folds has no text to draw a line, so nothing may hide it.
+  expect(placeOf(all([twice, fold(['Checking.'])]), 'Checking.')).toBeUndefined()
+  expect(placeOf(all([twice, fold(['Checking.'])]), 'Look.')?.hidden).toEqual(['Look.'])
 })
 
 test('loose: a fixed size whatever it takes, and never forgets a head it took', () => {
   const heads = Array.from({ length: 20000 }, (_, i) => `Progress text number ${i}.`)
-  const all = withHeads(NO_HEADS, heads)
+  const loose = withHeads(NO_HEADS, heads)
 
-  expect(all.length).toBe(NO_HEADS.length)
-  expect(heads.every(head => hasHead(all, head))).toBe(true)
+  expect(loose.length).toBe(NO_HEADS.length)
+  expect(heads.every(head => hasHead(loose, head))).toBe(true)
   expect(hasHead(NO_HEADS, heads[0]!)).toBe(false)
-  expect(withHeads(all, [heads[5]!])).toBe(all)
+  expect(withHeads(loose, [heads[5]!])).toBe(loose)
   // A head it never took may read as loose, which only draws that row whole.
-  const strangers = Array.from({ length: 1000 }, (_, i) => `Never written ${i}.`).filter(head => hasHead(all, head)).length
+  const strangers = Array.from({ length: 1000 }, (_, i) => `Never written ${i}.`).filter(head => hasHead(loose, head)).length
   expect(strangers).toBeLessThan(50)
 })
 
-const fold = (i: number, more: string[] = []): Fold => ({ head: `Step ${i}.`, final: `Final ${i}.`, texts: [`Step ${i}.`, ...more], risky: [], errors: 0 })
+test('joined: the current exchange’s folds come last, and what it shows turns loose', () => {
+  const both = joined(all([fold(['One.'])]), { folds: [fold(['Two.'])], shown: ['Three.'] })
+
+  expect(both.folds.map(f => f.texts)).toEqual([['One.'], ['Two.']])
+  expect(hasHead(both.loose, 'Three.')).toBe(true)
+})
 
 test('kept: the dropped folds’ texts turn loose, so a text they shared with a kept fold stays whole', () => {
-  const all = kept({ folds: [fold(1, ['Shared.']), fold(2, ['Shared.'])], loose: NO_HEADS }, 1)
+  const two = kept(all([fold(['Step 1.', 'Shared.']), fold(['Step 2.', 'Shared.'])]), 1)
 
-  expect(all.folds.map(f => f.head)).toEqual(['Step 2.'])
-  expect(placeOf(all, 'Shared.')).toBeUndefined()
-  expect(placeOf(all, 'Step 1.')).toBeUndefined()
-  expect(placeOf(all, 'Step 2.')?.place).toBe('head')
+  expect(two.folds.map(f => f.texts[0])).toEqual(['Step 2.'])
+  expect(placeOf(two, 'Shared.')).toBeUndefined()
+  expect(placeOf(two, 'Step 1.')).toBeUndefined()
+  expect(placeOf(two, 'Step 2.')?.place).toBe('head')
 })
 
 test('fitted: the record fits its budget by dropping its oldest folds, whose texts turn loose', () => {
-  const all = { folds: [fold(1), fold(2), fold(3)], loose: NO_HEADS }
-  const size = new TextEncoder().encode(JSON.stringify(all)).length
+  const three = all([fold(['Step 1.']), fold(['Step 2.']), fold(['Step 3.'])])
+  const size = new TextEncoder().encode(JSON.stringify(three)).length
 
-  expect(fitted(all, size)).toEqual(all)
-  const fit = fitted(all, size - 1)
-  expect(fit.folds.map(f => f.head)).toEqual(['Step 2.', 'Step 3.'])
+  expect(fitted(three, size)).toEqual(three)
+  const fit = fitted(three, size - 1)
+  expect(fit.folds.map(f => f.texts[0])).toEqual(['Step 2.', 'Step 3.'])
   expect(hasHead(fit.loose, 'Step 1.')).toBe(true)
-  expect(fitted(all, 10).folds).toEqual([])
+  expect(fitted(three, 10).folds).toEqual([])
 })
 
 test('fitted: the budget counts bytes, so text outside ASCII cannot pass it', () => {
-  const wide = (i: number): Fold => ({ head: `進捗 ${i} を確認します。`, final: `完了 ${i}。`, texts: [`進捗 ${i} を確認します。`], risky: [], errors: 0 })
-  const all = { folds: [wide(1), wide(2)], loose: NO_HEADS }
-  const json = JSON.stringify(all)
+  const two = all([fold(['進捗 1 を確認します。']), fold(['進捗 2 を確認します。'])])
+  const json = JSON.stringify(two)
 
-  expect(fitted(all, json.length).folds.length).toBeLessThan(2)
-  expect(fitted(all, new TextEncoder().encode(json).length).folds.length).toBe(2)
-})
-
-test('label: a folded text naming a failure warns only while the line hides it', () => {
-  const f = foldOf({ items: [text('The server failed with a 500.'), tool, text('Retrying.'), tool, text('Played 39 points.')], errors: 0 })!
-
-  expect(f.risky).toEqual(['The server failed with a 500.'])
-  expect(labelOf(f, f.texts, EN.fold)).toEqual({ text: 'Show 2 progress messages', warnings: '1 warning' })
-  expect(labelOf(f, ['Retrying.'], EN.fold)).toEqual({ text: 'Show 1 progress message' })
-})
-
-test('re-prompt: a Stop hook feedback row ends a reply; a typed prompt does not', () => {
-  expect(isReprompt('Stop hook feedback:\n[goal]: not yet')).toBe(true)
-  expect(isReprompt('Stop the build please')).toBe(false)
+  expect(fitted(two, json.length).folds.length).toBeLessThan(2)
+  expect(fitted(two, new TextEncoder().encode(json).length).folds.length).toBe(2)
 })
