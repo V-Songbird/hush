@@ -9,7 +9,7 @@ related_files:
 
 # Hush settings
 
-This page lists everything you can set in Hush. Most people never change a setting: Hush trims one way, with no levels and no profiles. The short form is in the README, under [How to use it](../../README.md#how-to-use-it).
+This page lists everything you can set in Hush. Most people never change a setting: Hush works out of the box with clear default answers and one automatic trimming rule, with no levels or profiles. The short form is in the README, under [How to use it](../../README.md#how-to-use-it).
 
 ## Contents
 

@@ -2,7 +2,7 @@
   <img src="assets/banner-light.png#gh-light-mode-only" alt="Hush" width="900" />
   <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Hush" width="900" />
   <h1>Hush</h1>
-  <p><strong>One clear, clickable answer at the end: what changed, why, and what to do next.</strong></p>
+  <p><strong>Clear, scannable answers at your chosen length, with quieter long chats.</strong></p>
 </div>
 
 <p align="center"><strong>Available on</strong></p>
@@ -17,11 +17,11 @@
 
 ## What does it do?
 
-Hush is an add-on for Claude Code, the AI assistant that writes code for you. It folds progress chatter in the desktop app, trims noisy logs without losing errors, and delivers every answer in the shape you choose.
+Hush is an add-on for Claude Code, the AI assistant that writes code for you. Long replies turn into walls of text that waste tokens.
 
-Generic terse prompts drop context, skip file links and break under project `CLAUDE.md` rules.
+Prompts ask for brief answers, but rarely stick. Hush delivers one scannable answer at your chosen length: bold result, file links, blockers, and `Next:`.
 
-Each final answer opens with the bold outcome, links files and lines, keeps blockers visible, and ends with `Next:`.
+In Claude Desktop, it folds intermediate steps to keep chats quiet, and trims noisy output without hiding errors.
 
 <p align="center"><img src="assets/mascot.svg" alt="Ember types under three progress messages and a log. Hush folds the messages into one line, a card offers the shape of the answer, and Ember answers calmly." width="700"></p>
 
@@ -35,9 +35,18 @@ Each final answer opens with the bold outcome, links files and lines, keeps bloc
 
 *Illustration, not a recording.*
 
+<details>
+<summary>See three <code>/hush:config</code> presets (<code>minimal</code>, <code>standard</code>, <code>explainer</code>)</summary>
+
+<p align="center"><img src="assets/presets.svg" alt="One answer under three Hush presets. Minimal uses 22 words, standard uses 103 words with file cards, and explainer uses 118 words." width="700"></p>
+
+*Sample from the configurator, not a recorded session.*
+
+</details>
+
 ## Install
 
-You need Claude Code 2.1.323 or later, and Node.js 22 or later. Node.js is a free program that runs Hush's helpers; get it from [the Node.js website](https://nodejs.org).
+You need Claude Code 2.1.323 or later, and Node.js 22 or later. Node.js runs Hush locally; get it from [the Node.js website](https://nodejs.org).
 
 1. Open Claude Code.
 2. Type these two lines, one at a time:
@@ -74,13 +83,6 @@ Do not print other values from the file.
 Then tell me how to undo it and to start a new session.
 ```
 
-<details>
-<summary>See three `/hush:config` presets (`minimal`, `standard`, `explainer`)</summary>
-
-<p align="center"><img src="assets/presets.svg" alt="One answer under three Hush presets. Minimal uses 22 words, standard uses 103 words with file cards, and explainer uses 118 words." width="700"></p>
-
-</details>
-
 ## Does it work?
 
 In recorded test sessions (Claude Code, November 30, 2026), Opus 5.5 and Sonnet 5.5 ran 180 jobs against no plugin, Chisle, ponytail and caveman. Automatic checks graded each job, and blind reader sessions tested clarity.
@@ -95,10 +97,10 @@ Results vary between runs. [Hush benchmarks](docs/knowledge/benchmarks.md) holds
 
 ## Good to know
 
-- **Savings come from noisy jobs.** Log trims lower Opus 5.5 bills, while quiet jobs pay a small voice cost.
-- **Short can skip secondary details.** Ask for depth when needed, or open linked files.
-- **The shape is requested, not forced.** The assistant follows it most times.
-- **It takes the one style slot.** Turn Hush off for another style.
+- **Token savings come from busy chats.** Heavy output lowers Opus 5.5 bills; short, quiet chats cost slightly more.
+- **Short answers skip secondary details.** Ask for depth when needed, or open linked files.
+- **Shape is requested, not forced.** The assistant follows it most times; folding runs in Claude Desktop only.
+- **It takes the one style slot.** Disable Hush for another style.
 
 [Hush limits](docs/knowledge/limits.md) lists every limit in full.
 

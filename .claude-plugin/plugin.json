@@ -1,7 +1,7 @@
 {
   "name": "hush",
   "version": "2.12.0",
-  "description": "Result-first answers in the shape you choose for Claude Code: folds intermediate steps in Desktop, trims noisy logs and passing tests without losing errors, links files with line numbers, and adapts via /hush:config.",
+  "description": "Clear, scannable Claude Code answers tuned to your preferred length: shows what changed and what to do next, folds intermediate steps in Claude Desktop, and cuts token waste in long chats.",
   "license": "MIT",
   "author": {
     "name": "Victor Villegas",
@@ -12,5 +12,5 @@
   "icon": "./assets/icon-on-light.png",
   "types": "./types/index.d.ts",
   "engines": { "claude-code": ">=2.1.323" },
-  "keywords":["output-style", "structure", "readability", "customizable", "accessibility", "tool-output", "hooks"]
+  "keywords": ["claude-code", "output-style", "readability", "concise", "token-savings", "customizable", "accessibility"]
 }
