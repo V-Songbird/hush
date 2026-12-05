@@ -80,6 +80,20 @@ test('fold: a compaction splits a fold, so the rows the app may drop never hold 
   expect(textsOf(run([asks, 'One.', 'Two.', compacts, 'Three.', HUSH]))).toEqual([['One.', 'Two.'], ['Three.']])
 })
 
+test("fold: a Stop hook's note keeps a plain text before it, unless a re-prompt or Hush message arrives", () => {
+  const note: Row = { type: 'attachment', name: 'hook_additional_context', door: 'hook-context', from: 'hook', blocks: [{ type: 'text', text: '<system-reminder>\nStop hook additional context: 12 lines added.\n</system-reminder>' }] }
+  const reprompt: Row = { type: 'user', door: 'note', from: 'engine', isMeta: true, blocks: [{ type: 'text', text: 'Stop hook feedback:\nnot yet' }] }
+
+  const plain = run([asks, 'One.', 'Plain answer.', note, 'Checking.', 'Noted.'])
+  expect(foldsOf(plain, false)).toEqual({ folds: [fold(['One.']), fold(['Checking.'])], shown: ['Plain answer.', 'Noted.'] })
+  // Once a Hush message arrives, every non-Hush text joins the single fold before it.
+  expect(foldsOf(run([HUSH], plain), false)).toEqual({ folds: [fold(['One.', 'Plain answer.', 'Checking.', 'Noted.'])], shown: [] })
+
+  // A re-prompt in either order cancels the stop-note boundary.
+  expect(foldsOf(run([asks, 'One.', 'First.', note, reprompt, 'Second.']), false)).toEqual({ folds: [fold(['One.', 'First.'])], shown: ['Second.'] })
+  expect(foldsOf(run([asks, 'One.', 'First.', reprompt, note, 'Second.']), false)).toEqual({ folds: [fold(['One.', 'First.'])], shown: ['Second.'] })
+})
+
 test('exchange: only a turn the person opens starts a new one', () => {
   const before = endTurn(run([asks, 'One.', HUSH]))
   const opens = (row: Row) => gather(run([row], before), says('More.')).isNew

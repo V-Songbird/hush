@@ -328,6 +328,79 @@ test('a Stop hook re-prompt continues the reply: only the last final stays drawn
   expect((k.store.get(`${KEY}s1`) as { folds: unknown[] }).folds.length).toBe(1)
 })
 
+// A Stop hook's `additionalContext`, such as a plugin's end-of-session summary, reaches Claude
+// after its final message and gets a short answer in the same turn. On 2026-11-30 that answer
+// folded the final message. The row has the shape the transcript stored, with other words.
+const hookNote = (event: string): Row => ({ type: 'attachment', name: 'hook_additional_context', door: 'hook-context', origin: 'hook', content: [{ type: 'text', text: `<system-reminder>\n${event} hook additional context: 12 lines added. Is all of this needed?\n</system-reminder>` }] })
+
+test("a Stop hook's note never folds a plain final message before it", async ($, on) => {
+  const k = kit($, on)
+  // A second note with nothing written in between ends no reply.
+  await k.turn([asks(), say('Reading the logs.'), ...work('a'), say('The batch is running.'), hookNote('Stop'), hookNote('Stop'), say('Checking the count.'), ...work('b'), say('Nothing to cut.')])
+
+  expect(await k.draw('Reading the logs.')).toBe('Show 1 progress message')
+  expect(await k.draw('The batch is running.')).toBe('whole')
+  expect(await k.draw('Checking the count.')).toBe('Show 1 progress message')
+  expect(await k.draw('Nothing to cut.')).toBe('whole')
+
+  // A turn the harness opens next continues the answer to the note, never the message before it.
+  await k.turn([notifies(), say('Reading the results.'), ...work('c'), say('The batch is done.')])
+  expect(await k.draw('The batch is running.')).toBe('whole')
+  expect(await k.draw('Checking the count.')).toBe('Show 3 progress messages')
+  expect(await k.draw('Nothing to cut.')).toBe('hidden')
+  expect(await k.draw('The batch is done.')).toBe('whole')
+})
+
+test("a notification delivered right after a Stop hook's note does not fold the plain final message", async ($, on) => {
+  const k = kit($, on)
+  const notice: Row = { type: 'user', door: 'queue', origin: 'engine', content: [{ type: 'text', text: '<task-notification>\n<status>completed</status>\n</task-notification>' }] }
+  await k.turn([asks(), say('Reading the logs.'), ...work('a'), say('The batch is running.'), hookNote('Stop'), notice, say('Nothing to cut.')])
+
+  expect(await k.draw('Reading the logs.')).toBe('Show 1 progress message')
+  expect(await k.draw('The batch is running.')).toBe('whole')
+  expect(await k.draw('Nothing to cut.')).toBe('whole')
+})
+
+test("a prompt queued before a Stop hook's note still keeps the texts after it whole", async ($, on) => {
+  const k = kit($, on)
+  await k.turn([asks(), say('Reading the logs.'), ...work('a'), asks('And the tests?'), say('Both checked.'), hookNote('Stop'), say('Checking the count.'), ...work('b'), say('Nothing to cut.')])
+
+  expect(await k.draw('Both checked.')).toBe('whole')
+  expect(await k.draw('Checking the count.')).toBe('whole')
+})
+
+for (const isNoteFirst of [true, false]) {
+  test(`a re-prompt ${isNoteFirst ? 'after' : 'before'} a Stop hook's note still continues the reply`, async ($, on) => {
+    const k = kit($, on)
+    const reprompt: Row = { type: 'user', isMeta: true, door: 'note', content: [{ type: 'text', text: 'Stop hook feedback:\n[goal]: not yet' }] }
+    const both = isNoteFirst ? [hookNote('Stop'), reprompt] : [reprompt, hookNote('Stop')]
+    await k.turn([asks(), say('Try one.'), ...work('a'), say('First final.'), ...both, say('Try two.'), ...work('b'), say('Second final.')])
+
+    expect(await k.draw('Try one.')).toBe('Show 3 progress messages')
+    expect(await k.draw('First final.')).toBe('hidden')
+    expect(await k.draw('Second final.')).toBe('whole')
+  })
+}
+
+test("another hook's note mid-turn does not stop the fold", async ($, on) => {
+  const k = kit($, on)
+  await k.turn([asks(), say('Reading the logs.'), ...work('a'), hookNote('PostToolUse:Bash'), say('Comparing them.'), ...work('b'), say('**Found it.**')])
+
+  expect(await k.draw('Reading the logs.')).toBe('Show 2 progress messages')
+  expect(await k.draw('Comparing them.')).toBe('hidden')
+  expect(await k.draw('**Found it.**')).toBe('whole')
+})
+
+test("an unanswered Stop hook's note does not block a later notification from folding a status line", async ($, on) => {
+  const k = kit($, on)
+  await k.turn([asks(), say('Looking.'), ...work('a'), say('Waiting on the suite.'), hookNote('Stop')])
+  await k.turn([notifies(), ...work('b'), say('All done.')])
+
+  expect(await k.draw('Looking.')).toBe('Show 2 progress messages')
+  expect(await k.draw('Waiting on the suite.')).toBe('hidden')
+  expect(await k.draw('All done.')).toBe('whole')
+})
+
 // Rows in the shapes a probe mod logged from the desktop engine on 2026-11-03.
 test("a subagent's hand-back queued into the running turn does not stop the fold", async ($, on) => {
   const k = kit($, on)

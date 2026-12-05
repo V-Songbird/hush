@@ -230,7 +230,7 @@ The line counts tool errors, such as a command that fails or is denied. A tool e
 
 Some texts stay drawn:
 
-- The last text between two of your turns, when none of them is a Hush message. It may be the answer, as when you pause the voice. If a prompt or message reached the running turn, the texts that may answer it stay too.
+- The last text between two of your turns, when none of them is a Hush message. It may be the answer, as when you pause the voice. If a prompt or message reached the running turn, the texts that may answer it stay too. If a Stop hook adds a note without re-prompting and Claude answers it in the same turn, the text before the note stays too.
 - A text whose first words match a subagent's, or match a text kept for the reason above.
 - The texts of a fold with no text of its own to draw the line, because all its first words repeat.
 - The last text before you reopen a session or reload the mod, if it was still drawn.

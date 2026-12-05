@@ -9,7 +9,8 @@
 // of the person's each end a fold, so its line sits beside what it hides.
 //
 // An exchange with no Hush message, as while the voice is paused, keeps its last text: that may be
-// the answer. It also keeps the texts that may have answered a message sent to the running turn.
+// the answer. It also keeps the text before a Stop hook's note that Claude answered without a
+// re-prompt, and the texts that may have answered a message sent to the running turn.
 //
 // The folds are built from what the conversation stored, in stored order, never from what the
 // desktop drew: the app draws a hidden window's rows only when the person comes back, so draw
@@ -21,7 +22,7 @@ import type { FoldState, FoldsState } from '../types'
 
 type Text = { kind: 'text'; head: string; isHush: boolean }
 /** `isMixed`: it reached a running turn, so any text after it may answer it. */
-type Break = { kind: 'break'; by: 'person' | 'message' | 'compaction'; isMixed: boolean }
+type Break = { kind: 'break'; by: 'person' | 'message' | 'compaction' | 'note'; isMixed: boolean }
 export type Item = Text | Break | { kind: 'error' }
 
 export type Fold = FoldState
@@ -43,6 +44,7 @@ export const headOf = (text: string) => text.replace(/\s+/g, ' ').trim().slice(0
 export const textOf = (text: string): Text => ({ kind: 'text', head: headOf(text), isHush: isHushMessage(text) })
 
 const isReprompt = (text: string) => /^\w+ hook feedback:/.test(text)
+export const isStopNote = (text: string) => /^(?:<system-reminder[^\n]*\n)?Stop hook additional context:/.test(text)
 
 /** One row the conversation stored, as `session.append` gives it. */
 export type Row = {
@@ -86,9 +88,11 @@ export type Exchange = {
   isAsked: boolean
   /** Someone else, or a re-prompt, opened this turn. */
   isContinued: boolean
+  /** A Stop hook's note or re-prompt at this stop; cleared once Claude writes or calls a tool. */
+  stop: 'none' | 'noted' | 'reprompted'
 }
 
-export const newExchange = (wasVoiced = false): Exchange => ({ items: [], wasVoiced, isFresh: true, isAsked: false, isContinued: false })
+export const newExchange = (wasVoiced = false): Exchange => ({ items: [], wasVoiced, isFresh: true, isAsked: false, isContinued: false, stop: 'none' })
 
 const isVoiced = (items: Item[]) => items.some(item => item.kind === 'text' && item.isHush)
 
@@ -100,8 +104,11 @@ export function gather(before: Exchange, row: Row): { exchange: Exchange; isNew:
   const isNew = isWork && before.isFresh && (before.isAsked || !before.isContinued)
   const base = isNew ? newExchange(isVoiced(before.items) || (before.items.length === 0 && before.wasVoiced)) : before
   const isOpening = before.isFresh && !isWork
+  const isFeedback = row.isMeta === true && isReprompt(text)
+  const isNote = row.door === 'hook-context' && isStopNote(text)
   const items: Item[] = []
 
+  if (isWork && base.stop === 'noted') items.push({ kind: 'break', by: 'note', isMixed: false })
   if (row.door === 'compaction') items.push({ kind: 'break', by: 'compaction', isMixed: false })
   if (sender === 'message' || (sender === 'person' && !isOpening)) items.push({ kind: 'break', by: sender, isMixed: !isOpening })
 
@@ -110,20 +117,30 @@ export function gather(before: Exchange, row: Row): { exchange: Exchange; isNew:
     if (block.type === 'tool_result' && block.is_error === true) items.push({ kind: 'error' })
   }
 
+  const stop =
+    isWork || row.door === 'compaction'
+      ? 'none'
+      : isFeedback
+        ? 'reprompted'
+        : isNote && base.stop !== 'reprompted' && base.items.some(item => item.kind === 'text')
+          ? 'noted'
+          : base.stop
+
   return {
     exchange: {
       items: items.length === 0 ? base.items : [...base.items, ...items],
       wasVoiced: base.wasVoiced,
       isFresh: base.isFresh && !isWork,
       isAsked: !isWork && (base.isAsked || (isOpening && sender === 'person')),
-      isContinued: !isWork && (base.isContinued || sender === 'own' || sender === 'message' || (row.isMeta === true && isReprompt(text))),
+      isContinued: !isWork && (base.isContinued || sender === 'own' || sender === 'message' || isFeedback),
+      stop,
     },
     isNew,
   }
 }
 
 /** The exchange once its turn ends. */
-export const endTurn = (exchange: Exchange): Exchange => ({ ...exchange, isFresh: true })
+export const endTurn = (exchange: Exchange): Exchange => ({ ...exchange, isFresh: true, stop: 'none' })
 
 /** The exchange's folds, and the first words of its texts that stay drawn, Hush messages aside. */
 export function foldsOf({ items, wasVoiced }: Exchange, isWorking: boolean): { folds: Fold[]; shown: string[] } {
@@ -138,7 +155,7 @@ export function foldsOf({ items, wasVoiced }: Exchange, isWorking: boolean): { f
     for (const item of items) {
       if (item.kind === 'break' && item.by !== 'compaction') {
         stays.add(last)
-        isMixed = item.isMixed
+        if (item.by !== 'note') isMixed = item.isMixed
       } else if (item.kind === 'text') {
         if (isMixed) stays.add(item)
         last = item
@@ -156,7 +173,7 @@ export function foldsOf({ items, wasVoiced }: Exchange, isWorking: boolean): { f
   for (const item of items) {
     if (item.kind === 'error') fold.errors++
     else if (item.kind === 'break') {
-      if (item.by !== 'message') end()
+      if (item.by !== 'message' && item.by !== 'note') end()
     } else if (item.isHush) end()
     else if (!stays.has(item)) fold.texts.push(item.head)
     else if (item !== newest) end()
