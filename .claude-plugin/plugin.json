@@ -1,6 +1,6 @@
 {
   "name": "hush",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "description": "Clear, scannable Claude Code answers tuned to your preferred length: shows what changed and what to do next, folds intermediate steps in Claude Desktop, and cuts token waste in long chats.",
   "license": "MIT",
   "author": {
