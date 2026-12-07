@@ -1,3 +1,13 @@
+> [!IMPORTANT]
+> **Archived — Superseded by [Foundry 2.0](https://github.com/V-Songbird/foundry).** Standalone Foundry 1.x `hush` has been compiled into **[Foundry 2.0](https://github.com/V-Songbird/foundry)** (`foundry@2.0.0`), a single zero-dependency 3-host plugin and unified CLI. The Foundry 1.x marketplace snapshot is preserved at tag [`archive/marketplace-v1`](https://github.com/V-Songbird/foundry/tree/archive/marketplace-v1), and Claude Desktop UI mod tooling now lives in standalone **[Mod Kit](https://github.com/V-Songbird/mod-kit)**.
+>
+> **Upgrade from Foundry 1.x (Claude Code):**
+> ```shell
+> claude plugin uninstall hush@foundry
+> claude plugin marketplace update foundry
+> claude plugin install foundry@foundry
+> ```
+
 <div align="center">
   <img src="assets/banner-light.png#gh-light-mode-only" alt="Hush" width="900" />
   <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Hush" width="900" />
