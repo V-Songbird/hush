@@ -2,7 +2,7 @@
   <img src="assets/banner-light.png#gh-light-mode-only" alt="Hush" width="900" />
   <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Hush" width="900" />
   <h1>Hush</h1>
-  <p><strong>Clear, scannable answers at your chosen length, with quieter long chats.</strong></p>
+  <p><strong>Turn walls of Claude Code text into one scannable answer with clickable file links.</strong></p>
 </div>
 
 <p align="center"><strong>Available on</strong></p>
@@ -17,23 +17,17 @@
 
 ## What does it do?
 
-Hush is an add-on for Claude Code, the AI assistant that writes code for you. Long replies turn into walls of text that waste tokens.
+Ask Claude Code one question and back comes a 400-word essay with buried file names and no clear next step. Long logs burn tokens while you hunt for what changed.
 
-Prompts ask for brief answers, but rarely stick. Hush delivers one scannable answer at your chosen length: bold result, file links, blockers, and `Next:`.
+Prompts ask for brief replies, then fade. Hush shapes one scannable answer at your chosen length: bold result, clickable file links, gaps, and `Next:`.
 
-In Claude Desktop, it folds intermediate steps to keep chats quiet, and trims noisy output without hiding errors.
+In Claude Desktop, it folds progress steps into one bar and trims noisy output without hiding errors.
 
-<p align="center"><img src="assets/mascot.svg" alt="Ember types under three progress messages and a log. Hush folds the messages into one line, a card offers the shape of the answer, and Ember answers calmly." width="700"></p>
+<p align="center"><img src="assets/mascot.svg" alt="An AI bot unrolls noisy chatter blocks up to a 426-word wall. Ember holds the Hush line and stamps one linked reply." width="700"></p>
 
-*Ember is the mascot of the Foundry plugins. The scene is an illustration, not a measurement.*
+*Ember and the Foundry workbench. Illustration, not a timing measurement.*
 
-**You ask:** "The login test fails. Fix it."
-
-**You get:** one message:
-
-<p align="center"><img src="assets/example.svg" alt="A chat with Claude when Hush is on. You write: The login test fails. Fix it. Claude answers. In bold: The login test passes again. The token check compared text with a number. Then: verifyToken read the expiry as text, so every token looked expired. I changed one line, the link auth.js:58, to read it as a number. npm test passes: 212 passed, 0 failed, 0 skipped. I did not try a real login in the browser. Last: Next: open the link auth.js:58 and read the one-line change." width="700"></p>
-
-*Illustration, not a recording.*
+<p align="center"><img src="assets/example.svg" alt="Visual preview of Claude with Hush active. Four progress steps fold into one bar above a clear reply card linking auth.js:58." width="700"></p>
 
 <details>
 <summary>See three <code>/hush:config</code> presets (<code>minimal</code>, <code>standard</code>, <code>explainer</code>)</summary>
@@ -46,7 +40,7 @@ In Claude Desktop, it folds intermediate steps to keep chats quiet, and trims no
 
 ## Install
 
-You need Claude Code 2.1.323 or later, and Node.js 22 or later. Node.js runs Hush locally; get it from [the Node.js website](https://nodejs.org).
+You need Claude Code 2.1.323 or later and [Node.js](https://nodejs.org) 22 or later (runs Hush locally).
 
 1. Open Claude Code.
 2. Type these two lines, one at a time:
@@ -58,21 +52,19 @@ You need Claude Code 2.1.323 or later, and Node.js 22 or later. Node.js runs Hus
 
 3. Start a new session.
 
-To check that it worked, type `/hush:config`. Hush asks how you want your answers shaped.
-
-To get a new version, follow [Update](docs/knowledge/install.md#update).
+To check that it worked, type `/hush:config`. Hush asks how you want your answers shaped. To get a new version, follow [Update](docs/knowledge/install.md#update).
 
 ## How to use it
 
-- **Do nothing.** Hush works from the next session.
-- **`/hush:config`** picks how much you read, from `minimal` to `explainer`.
-- **`/hush:config only the result and the next step`** sets it in your own words.
-- **Say "explain this in depth"** for one long answer.
-- **Send `hush off`** to pause it for this session, and `hush on` to bring it back.
+- **Do nothing.** Hush works from your next session.
+- **`/hush:config`** picks your reply shape, from `minimal` to `explainer`.
+- **`/hush:config only the result and the next step`** sets it in plain words.
+- **Say "explain this in depth"** whenever you want one full walkthrough.
+- **Send `hush off`** to pause it for one chat, and `hush on` to bring it back.
 
-Most people never change a setting. No setting removes a blocker, a pending approval, an unverified claim or anything left unchecked. [Hush settings](docs/knowledge/settings.md) lists all of them.
+Most people never change a setting. No setting removes blockers, pending approvals, unverified claims or anything left unchecked. [Hush settings](docs/knowledge/settings.md) lists every switch.
 
-**Recommended for the desktop app:** this request hides notes Hush cannot fold, in every project. **You cannot open them later.** [Limits and undo](docs/knowledge/settings.md#hide-the-notes-hush-cannot-fold).
+**Optional for Claude Desktop:** paste this prompt to hide thinking notes Hush cannot fold (**you cannot reopen them later**; see [limits and undo](docs/knowledge/settings.md#hide-the-notes-hush-cannot-fold)):
 
 ```text
 In my user settings file, ~/.claude/settings.json, set
@@ -85,24 +77,26 @@ Then tell me how to undo it and to start a new session.
 
 ## Does it work?
 
-In recorded test sessions (Claude Code, November 30, 2026), Opus 5.5 and Sonnet 5.5 ran 180 jobs against no plugin, Chisle, ponytail and caveman. Automatic checks graded each job, and blind reader sessions tested clarity.
+In recorded test sessions (Claude Code, November 30, 2026), Opus 5.5 and Sonnet 5.5 ran 180 isolated jobs against bare Claude, Chisle, ponytail and caveman. Automatic checks graded the work, and blind reader judges tested clarity.
 
-On Opus 5.5, Hush passed 18 of 18 jobs, wrote 199 words (314 to 439 elsewhere) and cut bills ($0.260 vs $0.271). It led blind reader tests (100.0% and 94.4%) and linked files in 94% to 100% of answers (0% elsewhere).
+Hush cut Opus 5.5 reply length by 53% (199 words vs 314 to 439 on every rival). It ranked first on blind-reader clarity (100.0% and 94.4%) and linked files in 94.4% to 100% of answers versus 0% elsewhere.
 
-**Chisle cost less on Opus 5.5 ($0.225), and ponytail passed 18 of 18 at $0.097 on Sonnet 5.5 (Hush: 17 of 18, $0.100). Shorter answers kept 77.8% to 79.2% of detail items.**
+<p align="center"><img src="assets/hero.svg" alt="180 Claude Code sessions comparing Hush against Chisle, ponytail, No plugin and caveman. Hush wrote 199 words with 100% file links." width="700"></p>
 
-<p align="center"><img src="assets/hero.svg" alt="180 Claude Code sessions on Opus 5.5 and Sonnet 5.5. Compares Hush with ponytail, No plugin, Chisle and caveman on file links, clarity, words and cost." width="700"></p>
+**Chisle cost less on Opus 5.5 ($0.225 vs $0.260), and ponytail passed 18 of 18 at $0.097 on Sonnet 5.5 (Hush: 17 of 18, $0.100). Shorter replies kept 77.8% to 79.2% of secondary detail items.**
 
 Results vary between runs. [Hush benchmarks](docs/knowledge/benchmarks.md) holds every batch, method and loss.
 
 ## Good to know
 
-- **Token savings come from busy chats.** Heavy output lowers Opus 5.5 bills; short, quiet chats cost slightly more.
-- **Short answers skip secondary details.** Ask for depth when needed, or open linked files.
-- **Shape is requested, not forced.** The assistant follows it most times; folding runs in Claude Desktop only.
-- **It takes the one style slot.** Disable Hush for another style.
+- **Token savings come from noisy chats.** Heavy logs lower Opus 5.5 bills; tiny quiet chats cost slightly more.
+- **Short replies move detail to files.** Ask for depth anytime, or click the linked files.
+- **Shape is requested, not forced.** Step folding runs in Claude Desktop only.
+- **Uses the output-style slot.** Pause Hush if you load another output style.
 
 [Hush limits](docs/knowledge/limits.md) lists every limit in full.
+
+**Next on the Foundry workbench:** Pair Hush with [Razor](https://github.com/V-Songbird/razor) to stop code bloat and fake packages, or try [Flint](https://github.com/V-Songbird/flint) for plain-text rules with zero install.
 
 ## Learn more
 

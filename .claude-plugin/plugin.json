@@ -1,7 +1,7 @@
 {
   "name": "hush",
   "version": "2.13.0",
-  "description": "Clear, scannable Claude Code answers tuned to your preferred length: shows what changed and what to do next, folds intermediate steps in Claude Desktop, and cuts token waste in long chats.",
+  "description": "Turn walls of Claude Code text into one scannable answer at your chosen length—with bold outcome, clickable file links and Next:—while folding noisy progress steps in Claude Desktop.",
   "license": "MIT",
   "author": {
     "name": "Victor Villegas",

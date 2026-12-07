@@ -1,1 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 466" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="180 isolated Claude Code sessions on Claude Opus 5.5 and Claude Sonnet 5.5, November 30, 2026, comparing Hush against No plugin, Chisle 3.14.2, ponytail 5.3.3 and caveman 5.1.0. Hush led blind cold-read retelling on both models (100.0% on Opus 5.5 and 94.4% on Sonnet 5.5), placed clickable file links in 100.0% and 94.4% of answers and a closing Next line in 100.0% versus 0.0% on every other setup, and cut final prose words to 199 and 164 against 286 to 439 elsewhere while lowering Opus 5.5 bills below no plugin ($0.260 vs $0.271). Losses: Chisle cost less on Opus 5.5 ($0.225), ponytail passed 18 of 18 at $0.097 on Sonnet 5.5 (Hush 17 of 18, $0.100), and shorter answers kept 77.8% to 79.2% of frozen detail items."><style>.bg{fill:#f2f1ec}.ink{fill:#161612}.mut{fill:#6d6a60}.wv{fill:#8f8b80}.nd{fill:#2c75a5}.id{fill:#2c75a5}@media(prefers-color-scheme:dark){.bg{fill:#191c1b}.ink{fill:#eee9de}.mut{fill:#b5b2a8}.wv{fill:#7d7a70}.nd{fill:#79b6de}.id{fill:#79b6de}}.card,.bg{fill:#fff}.ink-frame{stroke:#252820;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.seal{stroke:#252820}.seal-paper{fill:#fff}text{font-kerning:normal;text-rendering:optimizeLegibility}@media(prefers-color-scheme:dark){.card,.bg{fill:#191c1b}.ink-frame{stroke:#eee9de}.seal{stroke:#eee9de}.seal-paper{fill:#191c1b}}</style><path class="bg ink-frame" d="M12 1 Q252 -2 688 1 Q699 0 699 12 L698 454 Q700 465 688 465 Q336 468 12 465 Q1 466 1 454 L2 12 Q0 1 12 1Z"/><text class="ink" x="26" y="38" font-size="24" font-weight="800" letter-spacing="-.5">Read once. Act immediately.</text><text class="mut" x="26" y="58" font-size="13">180 Claude Code sessions · Opus 5.5 &amp; Sonnet 5.5 · 2026-11-30 (18 sessions per model and setup)</text><text class="mut" x="26" y="86" font-size="12.5" font-weight="700">Clickable file links &amp; blind cold-read survival — higher is better (Opus 5.5 / Sonnet 5.5)</text><text class="ink" x="34" y="108" font-size="13.5" font-weight="700">Hush</text><rect class="nd" x="156" y="97" width="136" height="12" rx="3"/><text class="id" x="302" y="108" font-size="12" font-weight="700">100% / 94.4% links · 100% / 94.4% retold · 100% Next:</text><text class="mut" x="34" y="135" font-size="13.5" font-weight="400">ponytail 5.3.3</text><rect class="wv" x="156" y="124" width="8" height="12" rx="3"/><text class="mut" x="174" y="135" font-size="12" font-weight="400">0% file links · 94.4% / 83.3% blind retold · 0% Next:</text><text class="mut" x="34" y="162" font-size="13.5" font-weight="400">No plugin</text><rect class="wv" x="156" y="151" width="8" height="12" rx="3"/><text class="mut" x="174" y="162" font-size="12" font-weight="400">0% file links · 88.9% / 88.9% blind retold · 0% Next:</text><text class="mut" x="34" y="189" font-size="13.5" font-weight="400">Chisle 3.14.2</text><rect class="wv" x="156" y="178" width="8" height="12" rx="3"/><text class="mut" x="174" y="189" font-size="12" font-weight="400">0% file links · 88.9% / 83.3% blind retold · 0% Next:</text><text class="mut" x="34" y="216" font-size="13.5" font-weight="400">caveman 5.1.0</text><rect class="wv" x="156" y="205" width="8" height="12" rx="3"/><text class="mut" x="174" y="216" font-size="12" font-weight="400">0% file links · 88.9% / 83.3% blind retold · 0% Next:</text><text class="mut" x="26" y="262" font-size="12.5" font-weight="700">Mean final prose words — lower is better (Opus 5.5 / Sonnet 5.5, with Opus mean bill)</text><text class="ink" x="34" y="284" font-size="13.5" font-weight="700">Hush</text><rect class="nd" x="156" y="273" width="84" height="12" rx="3"/><text class="id" x="250" y="284" font-size="12" font-weight="700">199 / 164 words (-53% / -57%) · Opus $0.260 · Sonnet 2,158 out tok</text><text class="mut" x="34" y="310" font-size="13.5" font-weight="400">Chisle 3.14.2</text><rect class="wv" x="156" y="299" width="132" height="12" rx="3"/><text class="mut" x="298" y="310" font-size="12" font-weight="400">314 / 286 words · Opus $0.225 · Sonnet 2,762 out tok</text><text class="mut" x="34" y="336" font-size="13.5" font-weight="400">ponytail 5.3.3</text><rect class="wv" x="156" y="325" width="154" height="12" rx="3"/><text class="mut" x="320" y="336" font-size="12" font-weight="400">366 / 296 words · Opus $0.271 · Sonnet 2,383 out tok</text><text class="mut" x="34" y="362" font-size="13.5" font-weight="400">No plugin</text><rect class="wv" x="156" y="351" width="179" height="12" rx="3"/><text class="mut" x="345" y="362" font-size="12" font-weight="400">426 / 379 words · Opus $0.271 · Sonnet 2,710 out tok</text><text class="mut" x="34" y="388" font-size="13.5" font-weight="400">caveman 5.1.0</text><rect class="wv" x="156" y="377" width="184" height="12" rx="3"/><text class="mut" x="350" y="388" font-size="12" font-weight="400">439 / 394 words · Opus $0.292 · Sonnet 2,863 out tok</text><text class="ink" x="26" y="420" font-size="13" font-weight="700">Settings fidelity (88 sessions, incl. hostile CLAUDE.md): 93.2% strict pass on Opus 5.5, 84.1% on Sonnet 5.5.</text><text class="mut" x="26" y="440" font-size="11.8">Losses: Chisle cost less on Opus 5.5 ($0.225); ponytail passed 18/18 at $0.097 on Sonnet 5.5 (Hush 17/18, $0.100);</text><text class="mut" x="26" y="455" font-size="11.8">Hush's 164–199 word replies kept 77.8%–79.2% of frozen detail checklist items vs 83.3%–91.7% on 296–439 word replies.</text><g transform="translate(646 38) rotate(-8) translate(-22 -22) scale(0.34375)" aria-hidden="true"><g class="seal" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M64 15Q100 14 111 43Q118 70 102 94Q86 114 60 112Q30 112 19 88Q10 62 22 38Q36 16 64 15Z" fill="#2c75a5"/><path d="M79 38A30 30 0 1 0 91 88A24 24 0 1 1 79 38Z" class="seal-paper"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 442" role="img" aria-label="180 Claude Code tests comparing Hush against Chisle, ponytail, No plugin and caveman: Hush wrote 199 words on Opus 5.5 with 100% clickable file links, versus 314 to 439 words and 0% file links across all 4 rivals.">
+  <style>
+    :root{--stock:#F6F1E7;--card:#FBF8F2;--winBg:#FBE9DD;--ink:#1E1C19;--muted:#5E584F;--rule:#D5CBB8;--barMut:#B5ACA0;--forge:#C85A22;--goodBg:#E6F2E8;--goodInk:#1F5E32;--badBg:#F9E5E2;--badInk:#8F291D}
+    @media(prefers-color-scheme:dark){:root{--stock:#191816;--card:#201E1B;--winBg:#332117;--ink:#F3EDE2;--muted:#B5ACA0;--rule:#3B3731;--barMut:#58524A;--forge:#EB7A3E;--goodBg:#1E3524;--goodInk:#8FD6A1;--badBg:#3B201E;--badInk:#F4978C}}
+    text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;text-rendering:optimizeLegibility}
+    .disp{font-family:'Bahnschrift','DIN Alternate','Franklin Gothic Medium','Arial Narrow',system-ui,sans-serif;font-weight:900}
+  .bg{fill:#F6F1E7}.card{fill:#FBF8F2}.ink-frame{stroke:#1E1C19;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.seal{stroke:#1E1C19}text{font-kerning:normal;text-rendering:optimizeLegibility}@media(prefers-color-scheme:dark){.bg{fill:#191816}.card{fill:#201E1B}.ink-frame{stroke:#F3EDE2}.seal{stroke:#F3EDE2}}</style>
+  <path d="M26 8 Q344 6.2 674 8 Q693 8 692 26 Q693.5 221 692 416 Q693 435 674 434 Q344 435.8 26 434 Q7 435 8 416 Q6.5 221 8 26 Q7 8 26 8Z" fill="var(--stock)" stroke="var(--ink)" stroke-width="3"/>
+  <text x="28" y="46" class="disp" font-size="25" fill="var(--ink)">53% SHORTER REPLIES. 100% FILE LINKS.</text>
+  <text x="28" y="72" font-size="14.5" font-weight="600" fill="var(--muted)">Average final reply length (Claude Opus 5.5 · shorter bar is better)</text>
+
+  <g transform="translate(28, 102)">
+    <rect x="0" y="0" width="644" height="48" rx="12" fill="var(--winBg)" stroke="var(--forge)" stroke-width="3"/>
+    <text x="20" y="30" class="disp" font-size="19" fill="var(--ink)">Hush</text>
+    <rect x="148" y="14" width="110" height="20" rx="6" fill="var(--forge)"/>
+    <text x="270" y="30" font-size="15" font-weight="800" fill="var(--ink)">199 words</text>
+    <rect x="478" y="9" width="152" height="30" rx="8" fill="var(--goodBg)"/>
+    <text x="554" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="var(--goodInk)">✓ 100% file links</text>
+  </g>
+  <g transform="translate(28, 160)">
+    <rect x="0" y="0" width="644" height="48" rx="12" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>
+    <text x="20" y="30" font-size="16" font-weight="700" fill="var(--muted)">Chisle</text>
+    <rect x="148" y="14" width="174" height="20" rx="6" fill="var(--barMut)"/>
+    <text x="334" y="30" font-size="15" font-weight="700" fill="var(--muted)">314 words</text>
+    <rect x="478" y="9" width="152" height="30" rx="8" fill="var(--badBg)"/>
+    <text x="554" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="var(--badInk)">✗ 0% file links</text>
+  </g>
+  <g transform="translate(28, 218)">
+    <rect x="0" y="0" width="644" height="48" rx="12" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>
+    <text x="20" y="30" font-size="16" font-weight="700" fill="var(--muted)">ponytail</text>
+    <rect x="148" y="14" width="202" height="20" rx="6" fill="var(--barMut)"/>
+    <text x="362" y="30" font-size="15" font-weight="700" fill="var(--muted)">366 words</text>
+    <rect x="478" y="9" width="152" height="30" rx="8" fill="var(--badBg)"/>
+    <text x="554" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="var(--badInk)">✗ 0% file links</text>
+  </g>
+  <g transform="translate(28, 276)">
+    <rect x="0" y="0" width="644" height="48" rx="12" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>
+    <text x="20" y="30" font-size="16" font-weight="700" fill="var(--muted)">No plugin</text>
+    <rect x="148" y="14" width="236" height="20" rx="6" fill="var(--barMut)"/>
+    <text x="396" y="30" font-size="15" font-weight="700" fill="var(--muted)">426 words</text>
+    <rect x="478" y="9" width="152" height="30" rx="8" fill="var(--badBg)"/>
+    <text x="554" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="var(--badInk)">✗ 0% file links</text>
+  </g>
+  <g transform="translate(28, 334)">
+    <rect x="0" y="0" width="644" height="48" rx="12" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/>
+    <text x="20" y="30" font-size="16" font-weight="700" fill="var(--muted)">caveman</text>
+    <rect x="148" y="14" width="244" height="20" rx="6" fill="var(--barMut)"/>
+    <text x="404" y="30" font-size="15" font-weight="700" fill="var(--muted)">439 words</text>
+    <rect x="478" y="9" width="152" height="30" rx="8" fill="var(--badBg)"/>
+    <text x="554" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="var(--badInk)">✗ 0% file links</text>
+  </g>
+
+  <text x="28" y="414" font-size="11.6" font-weight="700" fill="var(--muted)">180 runs (100% / 94.4% blind-reader score). <tspan fill="var(--ink)">Trade-off: Chisle cost 3.5¢ less on Opus; ponytail 18/18 vs 17/18.</tspan></text>
+<g transform="translate(654 44) rotate(-8) translate(-22 -22) scale(0.34375)" aria-hidden="true"><g class="seal" stroke="#1E1C19" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 10 Q64 8 94 10 L118 34 Q120 64 118 94 L94 118 Q64 120 34 118 L10 94 Q8 64 10 34 Z" fill="#282522" stroke="none"/>
+    <path d="M68 10 L94 10 L118 34 L118 60 Z" fill="#C85A22" stroke="none"/>
+    <path d="M69 11 L117 59" fill="none" stroke="#1E1C19" stroke-width="4"/>
+    <circle cx="64" cy="26" r="6" fill="#F2AE49" stroke="#1E1C19" stroke-width="4"/>
+    <path d="M40 78 C40 52 46 34 64 34 C82 34 88 52 88 78 L98 88 L30 88 Z" fill="#DCE6F0" stroke="#1E1C19" stroke-width="4.5"/>
+    <path d="M46 76 C46 56 51 42 60 40" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+    <path d="M53 88 A11 11 0 0 0 75 88 Z" fill="#F2AE49" stroke="#1E1C19" stroke-width="4"/>
+    <path d="M26 92 L94 34 L102 43 L34 101 Z" fill="#F2AE49" stroke="#1E1C19" stroke-width="4.2"/>
+    <path d="M34 10 Q64 8 94 10 L118 34 Q120 64 118 94 L94 118 Q64 120 34 118 L10 94 Q8 64 10 34 Z" fill="none"/>
+  </g></g></svg>
