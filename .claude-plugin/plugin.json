@@ -1,6 +1,6 @@
 {
   "name": "hush",
-  "version": "2.13.0",
+  "version": "2.13.1",
   "description": "Turn walls of Claude Code text into one scannable answer at your chosen length—with bold outcome, clickable file links and Next:—while folding noisy progress steps in Claude Desktop.",
   "license": "MIT",
   "author": {
