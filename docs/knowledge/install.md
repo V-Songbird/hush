@@ -1,39 +1,38 @@
 ---
 type: knowledge
-summary: "How to install Hush in Claude Code, check that it worked and update it to a new release; Hush has no Codex or Antigravity package."
+summary: "Hush is retired: how to load the last version from a copy, and how to remove an older install."
 related_files:
   - README.md
   - .claude-plugin/plugin.json
 ---
 
-# Install and update Hush
+# Install or remove Hush
 
-This page says how to install Hush, how to tell it worked and how to move to a new release. The short form is in the README, under [Install](../../README.md#install).
+Hush is retired. It gets no updates, and the marketplace that installed it is no longer available.
 
 Hush works in Claude Code only. It has no Codex package and no Antigravity package.
 
 ## Claude Code
 
-You need Claude Code 2.1.323 or later, and Node.js 22 or later.
+You need Claude Code 2.1.323 or later, Node.js 22 or later, and Git to download the copy.
 
-Inside Claude Code, run:
+In a terminal, run:
 
-```text
-/plugin marketplace add V-Songbird/foundry
-/plugin install hush@foundry
+```shell
+git clone https://github.com/V-Songbird/hush.git
+claude --plugin-dir ./hush
 ```
 
-Then start a new session.
-
-To check that it worked, run `claude plugin list` in a terminal. The list names `hush`. Then run `/hush:config`: the configurator opens, or its questions start in a terminal.
-
-An older Claude Code may still install Hush, but it is not tested there.
+This loads Hush for that session only. To check that it worked, run `claude --plugin-dir ./hush plugin list`. The list names `hush@inline`.
 
 ## Update
 
-In Claude Code, run these. Then start a new session:
+There are no more versions.
 
-```text
-/plugin marketplace update foundry
-/plugin update hush@foundry
+## Remove an older install
+
+If you installed Hush from the Foundry marketplace in Claude Code, run this in a terminal:
+
+```shell
+claude plugin uninstall hush@foundry
 ```

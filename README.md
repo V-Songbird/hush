@@ -1,12 +1,5 @@
 > [!IMPORTANT]
-> **Archived — Superseded by [Foundry 2.0](https://github.com/V-Songbird/foundry).** Standalone Foundry 1.x `hush` has been compiled into **[Foundry 2.0](https://github.com/V-Songbird/foundry)** (`foundry@2.0.0`), a single zero-dependency 3-host plugin and unified CLI. The Foundry 1.x marketplace snapshot is preserved at tag [`archive/marketplace-v1`](https://github.com/V-Songbird/foundry/tree/archive/marketplace-v1), and Claude Desktop UI mod tooling now lives in standalone **[Mod Kit](https://github.com/V-Songbird/mod-kit)**.
->
-> **Upgrade from Foundry 1.x (Claude Code):**
-> ```shell
-> claude plugin uninstall hush@foundry
-> claude plugin marketplace update foundry
-> claude plugin install foundry@foundry
-> ```
+> **Hush is retired.** It gets no updates, fixes or support, and this repository is read-only. The marketplace that installed it is no longer available. You can still [run the last version from a copy](#install).
 
 <div align="center">
   <img src="assets/banner-light.png#gh-light-mode-only" alt="Hush" width="900" />
@@ -50,19 +43,16 @@ In Claude Desktop, it folds progress steps into one bar and trims noisy output w
 
 ## Install
 
-You need Claude Code 2.1.323 or later and [Node.js](https://nodejs.org) 22 or later (runs Hush locally).
+Hush has no marketplace anymore. In Claude Code you can load the last version from a copy, one session at a time. You need Claude Code 2.1.323 or later, Node.js 22 or later, and Git to download the copy.
 
-1. Open Claude Code.
-2. Type these two lines, one at a time:
+In a terminal, run:
 
-   ```text
-   /plugin marketplace add V-Songbird/foundry
-   /plugin install hush@foundry
-   ```
+```shell
+git clone https://github.com/V-Songbird/hush.git
+claude --plugin-dir ./hush
+```
 
-3. Start a new session.
-
-To check that it worked, type `/hush:config`. Hush asks how you want your answers shaped. To get a new version, follow [Update](docs/knowledge/install.md#update).
+To remove an older install, follow the [install guide](docs/knowledge/install.md).
 
 ## How to use it
 
@@ -106,13 +96,11 @@ Results vary between runs. [Hush benchmarks](docs/knowledge/benchmarks.md) holds
 
 [Hush limits](docs/knowledge/limits.md) lists every limit in full.
 
-**Next on the Foundry workbench:** Pair Hush with [Razor](https://github.com/V-Songbird/razor) to stop code bloat and fake packages, or try [Flint](https://github.com/V-Songbird/flint) for plain-text rules with zero install.
-
 ## Learn more
 
 [How Hush works](docs/knowledge/how-it-works.md) · [Install and update](docs/knowledge/install.md) · [Hush settings](docs/knowledge/settings.md) · [Hush limits](docs/knowledge/limits.md) · [Hush benchmarks](docs/knowledge/benchmarks.md)
 
-Release notes are on the [Hush releases page](https://github.com/V-Songbird/hush/releases). Report a bug on [Hush's issue tracker](https://github.com/V-Songbird/hush/issues), a vulnerability as [SECURITY.md](SECURITY.md) says. To change Hush, read [CONTRIBUTING.md](CONTRIBUTING.md). [Foundry](https://github.com/V-Songbird/foundry) lists the whole family.
+Release notes are on the [Hush releases page](https://github.com/V-Songbird/hush/releases).
 
 ## License
 

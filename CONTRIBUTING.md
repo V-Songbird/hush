@@ -1,6 +1,6 @@
 # Contributing
 
-Hush is part of the [Foundry marketplace](https://github.com/V-Songbird/foundry) and has a single maintainer. Contributions are welcome as bug reports, suggestions and pull requests.
+Hush is retired and this repository is read-only, so it takes no reports, suggestions or pull requests. The rest of this page is kept as a record of how it was built.
 
 One package serves Claude Code. Hush has no Codex or Antigravity package.
 
@@ -103,7 +103,7 @@ Keep credentials and personal session data out of commits.
 
 Release notes live on the [releases page](https://github.com/V-Songbird/hush/releases). Describe every user-visible change in your pull request, so it can go into the next release's notes.
 
-The release commit bumps the version in `.claude-plugin/plugin.json`. The [Foundry](https://github.com/V-Songbird/foundry) catalog pins the released `main` commit and repeats that version.
+The release commit bumps the version in `.claude-plugin/plugin.json`. The Foundry catalog pins the released `main` commit and repeats that version.
 
 A pull request never changes a contributor's installed plugins or personal configuration.
 
